@@ -2,7 +2,8 @@
 <html lang="zh-Hant">
 <head>
   <meta charset="UTF-8" />
-  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
+  <meta name="theme-color" content="#f5f4ed" />
   <title>東北 GOGO 2027｜三大祭十日旅行手帳</title>
   <link rel="preconnect" href="https://fonts.googleapis.com" />
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
@@ -34,6 +35,7 @@
     }
     a { color: inherit; text-decoration: none; }
     button { font-family: inherit; cursor: pointer; }
+    a, button { -webkit-tap-highlight-color: transparent; }
 
     .dm { font-family: "DM Sans", "Noto Sans TC", sans-serif; }
     .container { max-width: 1080px; margin: 0 auto; padding: 0 20px; }
@@ -78,10 +80,11 @@
     .nav-links {
       display: flex;
       align-items: center;
-      gap: 24px;
+      gap: 16px;
       font-size: 13px;
       font-weight: 500;
       color: var(--muted);
+      white-space: nowrap;
     }
     .nav-links a:hover { color: var(--ink); }
 
@@ -658,15 +661,89 @@
       color: var(--muted);
     }
 
+    .nav-links::-webkit-scrollbar,
+    .day-tabs::-webkit-scrollbar,
+    .route-ribbon::-webkit-scrollbar { display: none; }
+    .nav-links, .day-tabs, .route-ribbon { scrollbar-width: none; }
+
+    @media (max-width: 960px) {
+      .header-inner { flex-wrap: wrap; height: auto; padding: 10px 0; gap: 8px; }
+      .nav-links {
+        order: 3;
+        width: 100%;
+        overflow-x: auto;
+        padding: 8px 0 2px;
+        border-top: 1px solid var(--line);
+        gap: 16px;
+        font-size: 13px;
+        -webkit-overflow-scrolling: touch;
+      }
+      .nav-links a { padding: 4px 2px; }
+      .section[id], .panel-card[id] { scroll-margin-top: 114px; }
+    }
+
     @media (max-width: 820px) {
-      .hero-grid, .day-card, .cards-3, .planning-grid { grid-template-columns: 1fr; }
-      .day-tabs { display: flex; overflow-x: auto; padding-bottom: 6px; }
+      .hero-grid, .day-card, .cards-3, .planning-grid { grid-template-columns: 1fr; gap: 20px; }
+      .day-tabs { display: flex; overflow-x: auto; padding-bottom: 6px; -webkit-overflow-scrolling: touch; }
       .day-tab { min-width: 132px; flex-shrink: 0; }
       .overview-bar { grid-template-columns: repeat(2, 1fr); }
       .ov-cell:nth-child(2) { border-right: none; }
       .ov-cell:nth-child(1), .ov-cell:nth-child(2) { border-bottom: 1px solid var(--line); }
-      .nav-links { display: none; }
+      .arch-frame { max-width: 220px; margin: 0 auto; }
+      .vertical-note { display: none; }
     }
+
+    @media (max-width: 640px) {
+      .container { padding: 0 14px; }
+      .hero { padding: 26px 0 22px; }
+      .hero h1 { font-size: 28px; }
+      .hero-desc { font-size: 14px; margin: 14px 0 20px; }
+      .section { padding: 34px 0; }
+      .section-title { font-size: 22px; }
+      .route-ribbon {
+        flex-wrap: nowrap;
+        overflow-x: auto;
+        padding: 12px 14px;
+        gap: 8px;
+        font-size: 12px;
+        -webkit-overflow-scrolling: touch;
+      }
+      .route-stop { flex-shrink: 0; }
+      .day-card, .panel-card, .flight-box, .journal-card { padding: 18px 15px; border-radius: 14px; }
+      .day-aside { padding-left: 0; border-left: none; border-top: 1px dashed var(--line); padding-top: 16px; }
+      .kanji-seal { width: 48px; height: 48px; font-size: 20px; }
+      .filter-btn { padding: 7px 13px; font-size: 12px; min-height: 34px; }
+      .map-btn, .food-map-link, .food-blog-link { padding: 6px 11px; font-size: 12px; }
+      .map-embed-frame { height: 210px; }
+      .table-wrap { -webkit-overflow-scrolling: touch; }
+      th, td { white-space: nowrap; padding: 9px 8px; font-size: 12px; }
+      .budget-total { flex-direction: column; gap: 6px; align-items: flex-start; }
+      .budget-num { font-size: 24px; }
+      .reminder-strip { padding: 14px 16px; font-size: 12.5px; }
+    }
+    .day-map-box {
+      grid-column: 1 / -1;
+      margin-top: 4px;
+      padding-top: 16px;
+      border-top: 1px dashed var(--line);
+    }
+    .map-embed-head {
+      display: flex;
+      flex-wrap: wrap;
+      justify-content: space-between;
+      align-items: center;
+      gap: 8px;
+      margin-bottom: 10px;
+    }
+    .map-embed-frame {
+      width: 100%;
+      height: 230px;
+      border: 1px solid var(--line);
+      border-radius: 10px;
+      background: var(--paper-2);
+      display: block;
+    }
+    .section[id], .panel-card[id] { scroll-margin-top: 84px; }
   </style>
 </head>
 <body>
@@ -681,9 +758,11 @@
       </a>
       <nav class="nav-links" aria-label="導覽列">
         <a href="#itinerary">行程規劃</a>
-        <a href="#festivals">祭典與航班</a>
+        <a href="#festivals">三大祭典</a>
+        <a href="#flights">航班比價</a>
         <a href="#food">在地美食</a>
-        <a href="#planning">旅行預算</a>
+        <a href="#hotel-trend-card">房價追蹤</a>
+        <a href="#budget">旅行預算</a>
         <a href="#checklist">出發清單</a>
       </nav>
       <a href="https://docs.google.com/spreadsheets/d/1pVtrIfQmjfbgk3-gg7Vc9oHd5fOjesxTOa1hFQuw0ys/edit" target="_blank" rel="noopener noreferrer" class="header-cta">
@@ -702,7 +781,7 @@
           <p class="hero-desc">以青森睡魔、秋田竿燈、仙台七夕為座標，搭配 JR EAST PASS 10 日券逆時針順遊東北。不租車、不換過多飯店，把時間留給風景與祭典的鼓聲。</p>
           <div class="hero-actions">
             <a href="#itinerary" class="btn-primary">看看旅程安排 ↓</a>
-            <a href="#planning" class="btn-outline">試算兩人預算</a>
+            <a href="#budget" class="btn-outline">試算兩人預算</a>
           </div>
         </div>
 
@@ -784,12 +863,12 @@
       </div>
     </section>
 
-    <!-- Festivals & Flights -->
+    <!-- Festivals -->
     <section class="section" id="festivals">
       <div class="section-head">
         <div>
-          <div class="section-kicker dm">FESTIVALS &amp; FLIGHTS</div>
-          <h2 class="section-title">三大祭典攻略與機票比價</h2>
+          <div class="section-kicker dm">FESTIVALS · NEBUTA · KANTO · TANABATA</div>
+          <h2 class="section-title">東北三大祭典攻略</h2>
         </div>
       </div>
 
@@ -863,8 +942,18 @@
           </div>
         </details>
       </div>
+    </section>
 
-      <div class="flight-box">
+    <!-- Flights -->
+    <section class="section" id="flights">
+      <div class="section-head">
+        <div>
+          <div class="section-kicker dm">FLIGHTS · RMQ / TPE ↔ NRT</div>
+          <h2 class="section-title">機票比價與歷史趨勢</h2>
+        </div>
+      </div>
+
+      <div class="flight-box" style="margin-top: 0;">
         <div class="section-head" style="margin-bottom: 10px;">
           <div>
             <h3 style="margin: 0; font-size: 17px;">2027/8/1–8/10 台中／桃園直飛成田（NRT）票價參考</h3>
@@ -997,11 +1086,20 @@
           <span><strong style="color: var(--ink);">2026-12-16 已開賣（仙台 8/6–8/9）：</strong>相鐵 Fresa Inn NT$3,755｜京阪仙台 NT$3,855｜Hotel Vista NT$4,232｜Richmond Premier NT$6,173</span>
           <span><strong style="color: var(--ink);">待開賣追蹤中：</strong>青森 4 間（8/2–8/5）、秋田 4 間（8/5–8/6）及仙台其餘 2 間，每日上午 9:00 自動巡檢開賣即入圖</span>
         </div>
+        <div style="margin-top: 16px; padding-top: 16px; border-top: 1px dashed var(--line);">
+          <div class="map-embed-head">
+            <span style="font-size: 13px; font-weight: 600;">車站周邊飯店分佈：<span id="hotel-map-label" style="color: var(--green);">仙台站周邊商務飯店</span></span>
+            <span style="font-size: 11px; color: var(--muted);">切換上方城市按鈕可同步檢視該城市車站周邊飯店</span>
+          </div>
+          <iframe id="hotel-map-iframe" class="map-embed-frame" loading="lazy" referrerpolicy="no-referrer-when-downgrade"
+                  title="住宿基地車站周邊飯店地圖"
+                  src="https://maps.google.com/maps?q=仙台駅+ホテル&z=15&output=embed"></iframe>
+        </div>
       </div>
 
       <div class="planning-grid">
         <!-- Budget -->
-        <div class="panel-card">
+        <div class="panel-card" id="budget">
           <div class="section-kicker dm">02 · THE BUDGET · TWD</div>
           <h2 class="section-title" style="margin-bottom: 6px;">旅行預算試算</h2>
           <p style="margin: 0; font-size: 13px; color: var(--muted);">匯率基準 1 JPY = 0.204556 TWD｜含 JR EAST PASS 10 日券 ¥50,000</p>
@@ -1093,7 +1191,8 @@
         stay: '仙台站或東京／上野站商務飯店',
         transit: 'N\'EX ＋ 東北新幹線',
         note: '排除溫泉旅館',
-        map: 'https://www.google.com/maps/dir/Narita+International+Airport/Sendai+Station'
+        map: 'https://www.google.com/maps/dir/Narita+International+Airport/Sendai+Station',
+        mapPins: [{ name: '成田機場', q: 'Narita International Airport' }, { name: '仙台站', q: '仙台駅' }, { name: '東京上野站', q: '上野駅' }]
       },
       {
         day: 2, short: '平泉・睡魔首夜', date: '2027/08/02 (一)', region: '岩手・青森', kanji: '森',
@@ -1104,7 +1203,8 @@
         stay: '青森站周邊商務飯店（連住第 1 晚）',
         transit: 'JR EAST PASS (D2/10)',
         note: '首夜人潮較溫和',
-        map: 'https://www.google.com/maps/dir/Sendai+Station/Hiraizumi+Station/Aomori+Station'
+        map: 'https://www.google.com/maps/dir/Sendai+Station/Hiraizumi+Station/Aomori+Station',
+        mapPins: [{ name: '平泉中尊寺', q: '中尊寺' }, { name: '睡魔之家 WA・RASSE', q: 'ねぶたの家 ワ・ラッセ' }, { name: '青森站', q: '青森駅' }]
       },
       {
         day: 3, short: '奧入瀨・十和田', date: '2027/08/03 (二)', region: '青森・奧入瀨', kanji: '溪',
@@ -1115,7 +1215,8 @@
         stay: '青森站周邊商務飯店（連住第 2 晚）',
         transit: 'JR EAST PASS 含 JR 巴士 (D3/10)',
         note: '避開古川市場週二公休',
-        map: 'https://www.google.com/maps/dir/Aomori+Station/Oirase+Gorge/Lake+Towada'
+        map: 'https://www.google.com/maps/dir/Aomori+Station/Oirase+Gorge/Lake+Towada',
+        mapPins: [{ name: '奧入瀨溪流 石ヶ戸', q: '石ヶ戸休憩所' }, { name: '十和田湖 休屋', q: '十和田湖休屋' }, { name: '青森站', q: '青森駅' }]
       },
       {
         day: 4, short: '古川・弘前・睡魔', date: '2027/08/04 (三)', region: '青森・弘前', kanji: '弘',
@@ -1126,7 +1227,8 @@
         stay: '青森站周邊商務飯店（連住第 3 晚）',
         transit: 'JR 奧羽本線 ＋ 市區巴士 ¥200',
         note: '八木山週三公休不排今日',
-        map: 'https://www.google.com/maps/dir/Aomori+Station/Hirosaki+Castle'
+        map: 'https://www.google.com/maps/dir/Aomori+Station/Hirosaki+Castle',
+        mapPins: [{ name: '古川市場', q: '青森魚菜センター 古川市場' }, { name: '弘前城', q: '弘前城' }, { name: '青森睡魔祭會場', q: '青い森公園 青森' }]
       },
       {
         day: 5, short: '角館・秋田竿燈', date: '2027/08/05 (四)', region: '秋田・角館', kanji: '秋',
@@ -1137,7 +1239,8 @@
         stay: '秋田站周邊商務飯店',
         transit: '東北／秋田新幹線 (D5/10)',
         note: '18:15 交管前先用晚餐',
-        map: 'https://www.google.com/maps/dir/Aomori+Station/Kakunodate+Station/Akita+Station'
+        map: 'https://www.google.com/maps/dir/Aomori+Station/Kakunodate+Station/Akita+Station',
+        mapPins: [{ name: '角館武家屋敷', q: '角館武家屋敷通り' }, { name: '秋田竿燈祭會場', q: '竿燈大通り 秋田' }, { name: '秋田站', q: '秋田駅' }]
       },
       {
         day: 6, short: '妙技・仙台七夕', date: '2027/08/06 (五)', region: '秋田・宮城仙台', kanji: '仙',
@@ -1148,7 +1251,8 @@
         stay: '仙台站周邊商務飯店（連住第 1 晚）',
         transit: '秋田新幹線 小町號 (D6/10)',
         note: '週五逛七夕人潮較少',
-        map: 'https://www.google.com/maps/dir/Akita+Station/Sendai+Station'
+        map: 'https://www.google.com/maps/dir/Akita+Station/Sendai+Station',
+        mapPins: [{ name: '秋田 Area Nakaichi', q: 'エリアなかいち 秋田' }, { name: '仙台站', q: '仙台駅' }, { name: '一番町商店街', q: '仙台一番町商店街' }]
       },
       {
         day: 7, short: '松島・瑞巖寺', date: '2027/08/07 (六)', region: '宮城・松島', kanji: '松',
@@ -1159,7 +1263,8 @@
         stay: '仙台站周邊商務飯店（連住第 2 晚）',
         transit: 'JR 仙石線 ＋ 觀光船 (D7/10)',
         note: '避開週六下午人潮高峰',
-        map: 'https://www.google.com/maps/dir/Sendai+Station/Matsushima-Kaigan+Station'
+        map: 'https://www.google.com/maps/dir/Sendai+Station/Matsushima-Kaigan+Station',
+        mapPins: [{ name: '松島海岸', q: '松島海岸駅' }, { name: '瑞巖寺', q: '瑞巌寺 松島' }, { name: '松島魚市場', q: '松島さかな市場' }]
       },
       {
         day: 8, short: '八木山・七夕最終', date: '2027/08/08 (日)', region: '宮城・仙台市區', kanji: '八',
@@ -1170,7 +1275,8 @@
         stay: '仙台站周邊商務飯店（連住第 3 晚）',
         transit: '仙台地下鐵 ＋ るーぷる巴士',
         note: '仙台朝市週日公休不排今日',
-        map: 'https://www.google.com/maps/dir/Sendai+Station/Yagiyama+Zoological+Park/Sendai+Castle+Site'
+        map: 'https://www.google.com/maps/dir/Sendai+Station/Yagiyama+Zoological+Park/Sendai+Castle+Site',
+        mapPins: [{ name: '八木山動物公園', q: '八木山動物公園' }, { name: '仙台城跡', q: '仙台城跡' }, { name: '瑞鳳殿', q: '瑞鳳殿 仙台' }]
       },
       {
         day: 9, short: '山寺・返東京', date: '2027/08/09 (一)', region: '山形山寺・東京', kanji: '山',
@@ -1181,7 +1287,8 @@
         stay: '東京／上野站周邊商務飯店',
         transit: 'JR 仙山線 ＋ 東北新幹線 (D9/10)',
         note: '依 D10 班機調整車次',
-        map: 'https://www.google.com/maps/dir/Sendai+Station/Yamadera+Station/Ueno+Station'
+        map: 'https://www.google.com/maps/dir/Sendai+Station/Yamadera+Station/Ueno+Station',
+        mapPins: [{ name: '山寺立石寺', q: '宝珠山立石寺 山寺' }, { name: '仙台站', q: '仙台駅' }, { name: '上野站', q: '上野駅' }]
       },
       {
         day: 10, short: '東京・成田返台', date: '2027/08/10 (二)', region: '東京・成田返台', kanji: '旅',
@@ -1192,7 +1299,8 @@
         stay: '溫暖的家',
         transit: 'N\'EX 成田特快 (D10/10)',
         note: '圓滿賦歸',
-        map: 'https://www.google.com/maps/dir/Ueno+Station/Narita+International+Airport'
+        map: 'https://www.google.com/maps/dir/Ueno+Station/Narita+International+Airport',
+        mapPins: [{ name: '上野站', q: '上野駅' }, { name: '成田機場', q: 'Narita International Airport' }]
       }
     ];
 
@@ -1248,8 +1356,14 @@
       });
     }
 
+    function buildMapEmbedUrl(query, zoom = 13) {
+      return `https://maps.google.com/maps?q=${encodeURIComponent(query)}&z=${zoom}&output=embed`;
+    }
+
     function renderDayCard() {
       const d = DAYS.find(x => x.day === activeDay) || DAYS[0];
+      const pins = d.mapPins || [{ name: d.region, q: d.region }];
+      const firstPin = pins[0];
       document.getElementById('day-card-container').innerHTML = `
         <article class="day-card">
           <div>
@@ -1284,8 +1398,27 @@
               <div style="font-weight: 600; margin-top: 3px;">${d.transit}</div>
             </div>
           </aside>
+          <div class="day-map-box">
+            <div class="map-embed-head">
+              <span style="font-size: 13px; font-weight: 600;">當日景點地圖預覽</span>
+              <div class="filter-row" id="day-map-pins">
+                ${pins.map((p, idx) => `<button type="button" class="filter-btn ${idx === 0 ? 'active' : ''}" data-pin-q="${p.q}">${p.name}</button>`).join('')}
+              </div>
+            </div>
+            <iframe id="day-map-iframe" class="map-embed-frame" loading="lazy" referrerpolicy="no-referrer-when-downgrade"
+                    title="DAY ${d.day} 景點地圖" src="${buildMapEmbedUrl(firstPin.q, 13)}"></iframe>
+          </div>
         </article>
       `;
+
+      document.querySelectorAll('#day-map-pins .filter-btn').forEach(btn => {
+        btn.addEventListener('click', () => {
+          document.querySelectorAll('#day-map-pins .filter-btn').forEach(b => b.classList.remove('active'));
+          btn.classList.add('active');
+          const iframe = document.getElementById('day-map-iframe');
+          if (iframe) iframe.src = buildMapEmbedUrl(btn.dataset.pinQ, 14);
+        });
+      });
     }
 
     function renderFlights(filter) {
@@ -1783,6 +1916,17 @@
           else ds.hidden = HOTEL_HISTORY_SERIES[idx].city !== mode;
         });
         hotelHistoryChart.update();
+        const cityMap = {
+          sendai: { label: '仙台站周邊商務飯店', q: '仙台駅 ホテル' },
+          aomori: { label: '青森站周邊商務飯店', q: '青森駅 ホテル' },
+          akita: { label: '秋田站周邊商務飯店', q: '秋田駅 ホテル' }
+        };
+        if (cityMap[mode]) {
+          const lbl = document.getElementById('hotel-map-label');
+          const ifr = document.getElementById('hotel-map-iframe');
+          if (lbl) lbl.textContent = cityMap[mode].label;
+          if (ifr) ifr.src = buildMapEmbedUrl(cityMap[mode].q, 15);
+        }
       });
     });
 

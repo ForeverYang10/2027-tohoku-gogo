@@ -975,6 +975,30 @@
 
     <!-- Planning Grid: Budget & Checklist -->
     <section class="section" id="planning" style="border-bottom: none;">
+      <div class="panel-card" id="hotel-trend-card" style="margin-bottom: 22px;">
+        <div style="display: flex; flex-wrap: wrap; justify-content: space-between; align-items: flex-start; gap: 10px; margin-bottom: 12px;">
+          <div>
+            <div class="section-kicker dm">HOTEL TRACKER · AOMORI · AKITA · SENDAI</div>
+            <h2 class="section-title" style="margin-bottom: 4px;">候選商務飯店歷史房價趨勢圖（TWD / 晚）</h2>
+            <div id="hotel-history-sync-meta" style="font-size: 12px; color: var(--muted);">資料來源：Google 試算表「房價歷史紀錄」每日累積（雙人房每晚含稅｜點擊下方圖例可開關各飯店曲線）</div>
+          </div>
+          <div class="filter-row" id="hotel-history-controls">
+            <button type="button" class="filter-btn active" data-hotel-history="sendai">仙台 (8/6–9)</button>
+            <button type="button" class="filter-btn" data-hotel-history="aomori">青森 (8/2–5)</button>
+            <button type="button" class="filter-btn" data-hotel-history="akita">秋田 (8/5–6)</button>
+            <button type="button" class="filter-btn" data-hotel-history="all">全顯</button>
+            <button type="button" class="filter-btn" data-hotel-history="none">全取消</button>
+          </div>
+        </div>
+        <div style="position: relative; height: 270px;">
+          <canvas id="hotel-history-chart"></canvas>
+        </div>
+        <div style="display: flex; flex-wrap: wrap; gap: 10px 20px; margin-top: 12px; padding-top: 12px; border-top: 1px solid var(--line); font-size: 12px; color: var(--muted);">
+          <span><strong style="color: var(--ink);">2026-12-16 已開賣（仙台 8/6–8/9）：</strong>相鐵 Fresa Inn NT$3,755｜京阪仙台 NT$3,855｜Hotel Vista NT$4,232｜Richmond Premier NT$6,173</span>
+          <span><strong style="color: var(--ink);">待開賣追蹤中：</strong>青森 4 間（8/2–8/5）、秋田 4 間（8/5–8/6）及仙台其餘 2 間，每日上午 9:00 自動巡檢開賣即入圖</span>
+        </div>
+      </div>
+
       <div class="planning-grid">
         <!-- Budget -->
         <div class="panel-card">
@@ -1634,8 +1658,138 @@
       });
     });
 
+    const HOTEL_HISTORY_CSV_URL = 'https://docs.google.com/spreadsheets/d/e/2PACX-1vQzMuZ5Cenz8PLlnZY15Km9GGO7qe2ZpckihERuQktrK6oxhvsaGJl8uMwfQ1arWI42VXByLKpQennE/pub?gid=1751536629&single=true&output=csv';
+    let HOTEL_HISTORY_LABELS = ['12/16'];
+    const HOTEL_HISTORY_SERIES = [
+      { key: '仙台 相鐵 Fresa Inn (8/6-8/9)', city: 'sendai', label: '仙台 相鐵 Fresa Inn', borderColor: '#2f5c48', borderWidth: 2.5, hidden: false, data: [3755] },
+      { key: '仙台 京阪仙台飯店 (8/6-8/9)', city: 'sendai', label: '仙台 京阪仙台飯店', borderColor: '#3f7d20', borderWidth: 2.3, hidden: false, data: [3855] },
+      { key: '仙台 Hotel Vista (8/6-8/9)', city: 'sendai', label: '仙台 Hotel Vista', borderColor: '#2b7a78', borderWidth: 2.2, hidden: false, data: [4232] },
+      { key: '仙台 Richmond Premier (8/6-8/9)', city: 'sendai', label: '仙台 Richmond Premier', borderColor: '#e4774f', borderWidth: 2.5, hidden: false, data: [6173] },
+      { key: '仙台 大和魯內西口 (8/6-8/9)', city: 'sendai', label: '仙台 大和魯內西口', borderColor: '#8d6e63', borderWidth: 1.8, hidden: false, data: [null] },
+      { key: '仙台 大都會東館 (8/6-8/9)', city: 'sendai', label: '仙台 大都會東館', borderColor: '#c85a32', borderWidth: 1.8, hidden: false, data: [null] },
+      { key: '青森 大和魯內 (8/2-8/5)', city: 'aomori', label: '青森 大和魯內', borderColor: '#4c6d9e', borderWidth: 2.0, hidden: true, data: [null] },
+      { key: '青森 MYSTAYS 青森站前 (8/2-8/5)', city: 'aomori', label: '青森 MYSTAYS', borderColor: '#5c85d6', borderWidth: 2.0, hidden: true, data: [null] },
+      { key: '青森 JAL City (8/2-8/5)', city: 'aomori', label: '青森 JAL City', borderColor: '#c76d8d', borderWidth: 1.8, hidden: true, data: [null] },
+      { key: '青森 Richmond (8/2-8/5)', city: 'aomori', label: '青森 Richmond', borderColor: '#7a5195', borderWidth: 1.8, hidden: true, data: [null] },
+      { key: '秋田 大都會 (8/5-8/6)', city: 'akita', label: '秋田 大都會', borderColor: '#d99b26', borderWidth: 2.0, hidden: true, data: [null] },
+      { key: '秋田 Richmond 站前 (8/5-8/6)', city: 'akita', label: '秋田 Richmond 站前', borderColor: '#b5651d', borderWidth: 1.8, hidden: true, data: [null] },
+      { key: '秋田 大和魯內站前 (8/5-8/6)', city: 'akita', label: '秋田 大和魯內站前', borderColor: '#6b5b95', borderWidth: 1.8, hidden: true, data: [null] },
+      { key: '秋田 東橫INN 站東口 (8/5-8/6)', city: 'akita', label: '秋田 東橫INN 站東口', borderColor: '#4f77aa', borderWidth: 1.8, hidden: true, data: [null] }
+    ];
+    let hotelHistoryChart = null;
+
+    function renderHotelHistoryChart() {
+      if (typeof Chart === 'undefined') return;
+      const ctx = document.getElementById('hotel-history-chart');
+      if (!ctx) return;
+      const datasets = HOTEL_HISTORY_SERIES.map((s, idx) => {
+        const existingHidden = hotelHistoryChart?.data?.datasets?.[idx]?.hidden;
+        return {
+          label: s.label,
+          data: s.data,
+          borderColor: s.borderColor,
+          backgroundColor: 'transparent',
+          borderWidth: s.borderWidth,
+          tension: 0.25,
+          pointRadius: 4,
+          spanGaps: true,
+          hidden: typeof existingHidden === 'boolean' ? existingHidden : s.hidden
+        };
+      });
+      if (hotelHistoryChart) {
+        hotelHistoryChart.data.labels = HOTEL_HISTORY_LABELS;
+        hotelHistoryChart.data.datasets = datasets;
+        hotelHistoryChart.update();
+        return;
+      }
+      hotelHistoryChart = new Chart(ctx.getContext('2d'), {
+        type: 'line',
+        data: { labels: HOTEL_HISTORY_LABELS, datasets },
+        options: {
+          responsive: true,
+          maintainAspectRatio: false,
+          interaction: { mode: 'index', intersect: false },
+          plugins: {
+            legend: { position: 'bottom', labels: { boxWidth: 12, padding: 10, color: '#1d2925', font: { size: 11 } } }
+          },
+          scales: {
+            x: { grid: { display: false }, ticks: { color: '#78817b' } },
+            y: {
+              grid: { color: '#dedfd5' },
+              ticks: {
+                color: '#78817b',
+                callback: v => 'NT$' + Number(v).toLocaleString()
+              }
+            }
+          }
+        }
+      });
+    }
+
+    async function syncHotelHistoryFromSheet() {
+      if (!HOTEL_HISTORY_CSV_URL) return;
+      const metaEl = document.getElementById('hotel-history-sync-meta');
+      try {
+        const res = await fetch(HOTEL_HISTORY_CSV_URL, { cache: 'no-store' });
+        if (!res.ok) throw new Error('HTTP ' + res.status);
+        const text = await res.text();
+        const rows = parseCsvRows(text);
+        const headerIdx = rows.findIndex(r => r[0] && r[0].includes('查詢日期'));
+        if (headerIdx === -1) return;
+
+        const headers = rows[headerIdx].map(h => h.trim());
+        const colIdxMap = HOTEL_HISTORY_SERIES.map(s => headers.findIndex(h => h === s.key || h.includes(s.label)));
+        const nextLabels = [];
+        const nextBuffers = HOTEL_HISTORY_SERIES.map(() => []);
+
+        for (let i = headerIdx + 1; i < rows.length; i++) {
+          const r = rows[i];
+          if (!r[0]) continue;
+          const label = formatShortDate(r[0]);
+          if (!label) continue;
+          nextLabels.push(label);
+          colIdxMap.forEach((colIdx, sIdx) => {
+            if (colIdx === -1 || !r[colIdx]) {
+              nextBuffers[sIdx].push(null);
+              return;
+            }
+            const num = parseInt(String(r[colIdx]).replace(/[^0-9]/g, ''), 10);
+            nextBuffers[sIdx].push(Number.isFinite(num) && num > 0 ? num : null);
+          });
+        }
+
+        if (nextLabels.length > 0) {
+          HOTEL_HISTORY_LABELS = nextLabels;
+          HOTEL_HISTORY_SERIES.forEach((s, idx) => { s.data = nextBuffers[idx]; });
+          renderHotelHistoryChart();
+          if (metaEl) {
+            metaEl.textContent = `資料來源：Google 試算表「房價歷史紀錄」已同步（${nextLabels[0]}–${nextLabels[nextLabels.length - 1]}，共 ${nextLabels.length} 筆｜雙人房每晚含稅，點擊圖例可開關）`;
+          }
+        }
+      } catch (err) {
+        // 離線或連線失敗時沿用內建基準資料
+      }
+    }
+
+    document.querySelectorAll('#hotel-history-controls .filter-btn').forEach(btn => {
+      btn.addEventListener('click', () => {
+        document.querySelectorAll('#hotel-history-controls .filter-btn').forEach(b => b.classList.remove('active'));
+        btn.classList.add('active');
+        if (!hotelHistoryChart) return;
+        const mode = btn.dataset.hotelHistory;
+        hotelHistoryChart.data.datasets.forEach((ds, idx) => {
+          if (mode === 'all') ds.hidden = false;
+          else if (mode === 'none') ds.hidden = true;
+          else ds.hidden = HOTEL_HISTORY_SERIES[idx].city !== mode;
+        });
+        hotelHistoryChart.update();
+      });
+    });
+
     renderFlights('all');
     renderFlightTrendChart();
+    renderHotelHistoryChart();
+    syncHotelHistoryFromSheet();
     syncFlightsFromSheet();
     syncFlightHistoryFromSheet();
     updateBudget();

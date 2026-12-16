@@ -729,10 +729,15 @@
         </div>
 
         <div style="margin-top: 24px; padding-top: 20px; border-top: 1px solid var(--line);">
-          <div style="display: flex; flex-wrap: wrap; justify-content: space-between; align-items: baseline; gap: 8px; margin-bottom: 12px;">
+          <div style="display: flex; flex-wrap: wrap; justify-content: space-between; align-items: center; gap: 10px; margin-bottom: 12px;">
             <div>
               <h4 style="margin: 0; font-size: 15px; font-weight: 700;">票價歷史變化曲線（TWD｜單人來回含稅）</h4>
               <div id="trend-sync-meta" style="font-size: 12px; color: var(--muted); margin-top: 2px;">資料來源：Google 試算表「票價歷史紀錄」每日累積（點擊下方圖例可開關各家航空曲線）</div>
+            </div>
+            <div class="filter-row" id="trend-controls">
+              <button type="button" class="filter-btn active" data-trend="default">預設精選</button>
+              <button type="button" class="filter-btn" data-trend="all">全顯</button>
+              <button type="button" class="filter-btn" data-trend="none">全取消</button>
             </div>
           </div>
           <div style="position: relative; height: 260px;">
@@ -1253,13 +1258,13 @@
     const TREND_SERIES = [
       { key: '桃園 最低價', label: '桃園 TPE 最低價', borderColor: '#2f5c48', borderWidth: 2.5, hidden: false, data: [10488, 10488, 9510, 11010, 12010, 10791, 10839, 10826, 10841, 10840, 10830] },
       { key: '台中 虎航 IT 790', label: '台中 虎航 IT 790', borderColor: '#1d2925', borderDash: [5, 4], borderWidth: 2, hidden: false, data: [null, null, null, null, null, null, null, null, null, 19084, 9509] },
-      { key: '桃園 泰獅航 SL 394', label: '桃園 泰獅航 SL 394', borderColor: '#5b8a72', borderWidth: 1.8, hidden: true, data: [null, null, null, null, null, null, null, null, null, null, 10830] },
-      { key: '桃園 虎航 IT 200', label: '桃園 虎航 IT 200', borderColor: '#d99b26', borderWidth: 1.8, hidden: true, data: [null, null, null, null, null, null, null, null, null, null, 12009] },
+      { key: '桃園 泰獅航 SL 394', label: '桃園 泰獅航 SL 394', borderColor: '#5b8a72', borderWidth: 1.8, hidden: true, data: [null, null, null, null, null, null, 10839, 10826, 10841, 10840, 10830] },
+      { key: '桃園 虎航 IT 200', label: '桃園 虎航 IT 200', borderColor: '#d99b26', borderWidth: 1.8, hidden: true, data: [10488, 10488, 9510, 11010, 12010, 12010, 12010, 12009, 12009, 12009, 12009] },
       { key: '桃園 樂桃 MM 626', label: '桃園 樂桃 MM 626', borderColor: '#c76d8d', borderWidth: 1.8, hidden: true, data: [null, null, null, null, null, null, null, null, null, null, 13433] },
-      { key: '桃園 華航 CI 108', label: '桃園 華航 CI 108', borderColor: '#4c6d9e', borderWidth: 1.8, hidden: true, data: [null, null, null, null, null, null, null, null, null, null, 15200] },
-      { key: '桃園 國泰 CX 450', label: '桃園 國泰 CX 450', borderColor: '#2b7a78', borderWidth: 1.8, hidden: true, data: [null, null, null, null, null, null, null, null, null, null, 15890] },
-      { key: '桃園 星宇 JX 804', label: '桃園 星宇 JX 804', borderColor: '#8d6e63', borderWidth: 1.8, hidden: true, data: [null, null, null, null, null, null, null, null, null, null, 16104] },
-      { key: '桃園 長榮 BR 196', label: '桃園 長榮 BR 196', borderColor: '#3f7d20', borderWidth: 1.8, hidden: true, data: [null, null, null, null, null, null, null, null, null, null, 16217] },
+      { key: '桃園 華航 CI 108', label: '桃園 華航 CI 108', borderColor: '#4c6d9e', borderWidth: 1.8, hidden: true, data: [16327, 16386, 16394, 16582, 16589, 16591, 16605, 16589, 16099, 15199, 15200] },
+      { key: '桃園 國泰 CX 450', label: '桃園 國泰 CX 450', borderColor: '#2b7a78', borderWidth: 1.8, hidden: true, data: [13851, 14457, 14467, 14485, 14497, 15767, 15779, 15764, 15467, 15870, 15890] },
+      { key: '桃園 星宇 JX 804', label: '桃園 星宇 JX 804', borderColor: '#8d6e63', borderWidth: 1.8, hidden: true, data: [17177, 17202, 17210, 16581, 16589, 16591, 16604, 16589, 16098, 16102, 16104] },
+      { key: '桃園 長榮 BR 196', label: '桃園 長榮 BR 196', borderColor: '#3f7d20', borderWidth: 1.8, hidden: true, data: [17895, 17954, 17962, 18149, 18157, 16704, 16717, 16702, 16211, 16215, 16217] },
       { key: '桃園 日航 JL 802', label: '桃園 日航 JL 802', borderColor: '#e4774f', borderWidth: 2.5, hidden: false, data: [15923, 16002, 16796, 16859, 16859, 15973, 20217, 20201, 20205, 19465, 19468] }
     ];
     let flightTrendChart = null;
@@ -1377,6 +1382,24 @@
         // 離線或連線失敗時沿用內建歷史資料
       }
     }
+
+    function setTrendVisibility(mode) {
+      if (!flightTrendChart) return;
+      flightTrendChart.data.datasets.forEach((ds, idx) => {
+        if (mode === 'all') ds.hidden = false;
+        else if (mode === 'none') ds.hidden = true;
+        else ds.hidden = TREND_SERIES[idx].hidden;
+      });
+      flightTrendChart.update();
+    }
+
+    document.querySelectorAll('#trend-controls .filter-btn').forEach(btn => {
+      btn.addEventListener('click', () => {
+        document.querySelectorAll('#trend-controls .filter-btn').forEach(b => b.classList.remove('active'));
+        btn.classList.add('active');
+        setTrendVisibility(btn.dataset.trend);
+      });
+    });
 
     renderFlights('all');
     renderFlightTrendChart();

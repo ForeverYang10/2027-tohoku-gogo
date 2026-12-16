@@ -32,7 +32,9 @@
       font-family: "Noto Sans TC", "DM Sans", -apple-system, BlinkMacSystemFont, sans-serif;
       line-height: 1.65;
       -webkit-font-smoothing: antialiased;
+      overflow-x: clip;
     }
+    .hero-grid > *, .day-card > *, .cards-3 > *, .planning-grid > * { min-width: 0; }
     a { color: inherit; text-decoration: none; }
     button { font-family: inherit; cursor: pointer; }
     a, button { -webkit-tap-highlight-color: transparent; }
@@ -710,7 +712,7 @@
       }
       .route-stop { flex-shrink: 0; }
       .day-card, .panel-card, .flight-box, .journal-card { padding: 18px 15px; border-radius: 14px; }
-      .day-aside { padding-left: 0; border-left: none; border-top: 1px dashed var(--line); padding-top: 16px; }
+      .day-aside { padding: 16px; }
       .kanji-seal { width: 48px; height: 48px; font-size: 20px; }
       .filter-btn { padding: 7px 13px; font-size: 12px; min-height: 34px; }
       .map-btn, .food-map-link, .food-blog-link { padding: 6px 11px; font-size: 12px; }
@@ -761,7 +763,7 @@
         <a href="#festivals">三大祭典</a>
         <a href="#flights">航班比價</a>
         <a href="#food">在地美食</a>
-        <a href="#hotel-trend-card">房價追蹤</a>
+        <a href="#hotels">房價追蹤</a>
         <a href="#budget">旅行預算</a>
         <a href="#checklist">出發清單</a>
       </nav>
@@ -1062,14 +1064,20 @@
       </div>
     </section>
 
-    <!-- Planning Grid: Budget & Checklist -->
-    <section class="section" id="planning" style="border-bottom: none;">
-      <div class="panel-card" id="hotel-trend-card" style="margin-bottom: 22px;">
+    <!-- Hotels -->
+    <section class="section" id="hotels">
+      <div class="section-head">
+        <div>
+          <div class="section-kicker dm">HOTEL TRACKER · AOMORI · AKITA · SENDAI</div>
+          <h2 class="section-title">商務飯店房價追蹤與基地地圖</h2>
+        </div>
+      </div>
+
+      <div class="panel-card" id="hotel-trend-card">
         <div style="display: flex; flex-wrap: wrap; justify-content: space-between; align-items: flex-start; gap: 10px; margin-bottom: 12px;">
           <div>
-            <div class="section-kicker dm">HOTEL TRACKER · AOMORI · AKITA · SENDAI</div>
-            <h2 class="section-title" style="margin-bottom: 4px;">候選商務飯店歷史房價趨勢圖（TWD / 晚）</h2>
-            <div id="hotel-history-sync-meta" style="font-size: 12px; color: var(--muted);">資料來源：Google 試算表「房價歷史紀錄」每日累積（雙人房每晚含稅｜點擊下方圖例可開關各飯店曲線）</div>
+            <h3 style="margin: 0; font-size: 17px;">候選商務飯店歷史房價趨勢圖（TWD / 晚）</h3>
+            <div id="hotel-history-sync-meta" style="font-size: 12px; color: var(--muted); margin-top: 2px;">資料來源：Google 試算表「房價歷史紀錄」每日累積（雙人房每晚含稅｜點擊下方圖例可開關各飯店曲線）</div>
           </div>
           <div class="filter-row" id="hotel-history-controls">
             <button type="button" class="filter-btn active" data-hotel-history="sendai">仙台 (8/6–9)</button>
@@ -1093,14 +1101,17 @@
           </div>
           <iframe id="hotel-map-iframe" class="map-embed-frame" loading="lazy" referrerpolicy="no-referrer-when-downgrade"
                   title="住宿基地車站周邊飯店地圖"
-                  src="https://maps.google.com/maps?q=仙台駅+ホテル&z=15&output=embed"></iframe>
+                  src="https://maps.google.com/maps?q=%E4%BB%99%E5%8F%B0%E9%A7%85+%E3%83%9B%E3%83%86%E3%83%AB&hl=zh-TW&z=15&output=embed"></iframe>
         </div>
       </div>
+    </section>
 
+    <!-- Planning Grid: Budget & Checklist -->
+    <section class="section" id="planning" style="border-bottom: none;">
       <div class="planning-grid">
         <!-- Budget -->
         <div class="panel-card" id="budget">
-          <div class="section-kicker dm">02 · THE BUDGET · TWD</div>
+          <div class="section-kicker dm">THE BUDGET · TWD</div>
           <h2 class="section-title" style="margin-bottom: 6px;">旅行預算試算</h2>
           <p style="margin: 0; font-size: 13px; color: var(--muted);">匯率基準 1 JPY = 0.204556 TWD｜含 JR EAST PASS 10 日券 ¥50,000</p>
 
@@ -1150,7 +1161,7 @@
         <div class="panel-card" id="checklist">
           <div class="check-header">
             <div>
-              <div class="section-kicker dm">03 · BEFORE YOU GO</div>
+              <div class="section-kicker dm">BEFORE YOU GO</div>
               <h2 class="section-title" style="margin-bottom: 4px;">出發前搶票清單</h2>
               <div id="check-count" style="font-size: 13px; color: var(--muted);">已完成 0 / 7 項（進度自動儲存）</div>
             </div>
@@ -1357,7 +1368,7 @@
     }
 
     function buildMapEmbedUrl(query, zoom = 13) {
-      return `https://maps.google.com/maps?q=${encodeURIComponent(query)}&z=${zoom}&output=embed`;
+      return `https://maps.google.com/maps?q=${encodeURIComponent(query)}&hl=zh-TW&z=${zoom}&output=embed`;
     }
 
     function renderDayCard() {

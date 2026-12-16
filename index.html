@@ -269,28 +269,54 @@
 
     /* Day Tabs */
     .day-tabs {
-      display: flex;
-      gap: 6px;
-      overflow-x: auto;
-      padding-bottom: 8px;
+      display: grid;
+      grid-template-columns: repeat(5, minmax(0, 1fr));
+      gap: 8px;
       margin-bottom: 18px;
-      border-bottom: 1px solid var(--line);
     }
     .day-tab {
-      background: transparent;
-      border: none;
-      padding: 8px 14px;
-      font-size: 13px;
-      font-weight: 500;
+      display: flex;
+      flex-direction: column;
+      align-items: flex-start;
+      text-align: left;
+      background: var(--paper-soft);
+      border: 1px solid var(--line);
+      border-radius: 11px;
+      padding: 9px 12px;
       color: var(--muted);
-      border-bottom: 2px solid transparent;
-      white-space: nowrap;
-      transition: all 0.15s;
+      transition: all 0.16s ease;
+    }
+    .day-tab:hover {
+      background: var(--paper-card);
+      border-color: var(--green);
     }
     .day-tab.active {
-      color: var(--ink);
+      background: var(--paper-card);
+      border-color: var(--orange);
+      box-shadow: 0 2px 10px rgba(29, 41, 37, 0.06);
+    }
+    .day-tab-top {
+      width: 100%;
+      display: flex;
+      justify-content: space-between;
+      align-items: baseline;
+      font-size: 10.5px;
+      letter-spacing: 0.08em;
+      color: var(--muted);
+      margin-bottom: 3px;
+    }
+    .day-tab.active .day-tab-num {
+      color: var(--orange);
       font-weight: 700;
-      border-bottom-color: var(--orange);
+    }
+    .day-tab-short {
+      width: 100%;
+      font-size: 13px;
+      font-weight: 600;
+      color: var(--ink);
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
     }
 
     /* Day Card */
@@ -384,6 +410,109 @@
     }
     .aside-block { border-top: 1px solid var(--line); padding-top: 12px; font-size: 13px; }
     .aside-label { font-size: 11px; color: var(--muted); letter-spacing: 0.08em; }
+
+    /* Transit Quick Bar */
+    .transit-bar {
+      margin-top: 16px;
+      padding: 14px 18px;
+      background: var(--paper-soft);
+      border: 1px solid var(--line);
+      border-radius: 14px;
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+    }
+    .transit-bar-label {
+      font-size: 11px;
+      font-weight: 700;
+      letter-spacing: 0.12em;
+      color: var(--muted);
+    }
+
+    /* Survival Notes Accordion */
+    .survival-box {
+      margin-top: 22px;
+      display: grid;
+      gap: 10px;
+    }
+    .survival-item {
+      background: var(--paper-card);
+      border: 1px solid var(--line);
+      border-radius: 14px;
+      overflow: hidden;
+    }
+    .survival-item summary {
+      list-style: none;
+      cursor: pointer;
+      padding: 14px 18px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+      font-size: 14px;
+      font-weight: 600;
+      color: var(--ink);
+    }
+    .survival-item summary::-webkit-details-marker { display: none; }
+    .survival-badge {
+      font-size: 11px;
+      font-weight: 700;
+      color: var(--orange);
+      background: var(--orange-soft);
+      padding: 2px 9px;
+      border-radius: 999px;
+      margin-right: 8px;
+    }
+    .survival-chevron {
+      font-size: 12px;
+      color: var(--muted);
+      transition: transform 0.2s;
+    }
+    .survival-item[open] .survival-chevron {
+      transform: rotate(180deg);
+    }
+    .survival-body {
+      padding: 12px 18px 16px;
+      font-size: 13.5px;
+      color: var(--muted);
+      line-height: 1.65;
+      border-top: 1px dashed var(--line);
+    }
+
+    .food-map-link {
+      display: inline-block;
+      font-size: 11px;
+      font-weight: 600;
+      color: var(--green);
+      background: var(--green-soft);
+      padding: 1px 7px;
+      border-radius: 999px;
+      margin-left: 4px;
+      white-space: nowrap;
+      vertical-align: baseline;
+    }
+    .food-blog-link {
+      display: inline-block;
+      font-size: 11px;
+      font-weight: 600;
+      color: var(--orange);
+      background: var(--orange-soft);
+      padding: 1px 7px;
+      border-radius: 999px;
+      margin-left: 4px;
+      white-space: nowrap;
+      vertical-align: baseline;
+    }
+    .food-blog-link:hover {
+      background: var(--orange);
+      color: #fff;
+    }
+    .food-map-link:hover {
+      background: var(--green);
+      color: #fff;
+    }
 
     /* Festivals & Flights */
     .cards-3 {
@@ -531,6 +660,8 @@
 
     @media (max-width: 820px) {
       .hero-grid, .day-card, .cards-3, .planning-grid { grid-template-columns: 1fr; }
+      .day-tabs { display: flex; overflow-x: auto; padding-bottom: 6px; }
+      .day-tab { min-width: 132px; flex-shrink: 0; }
       .overview-bar { grid-template-columns: repeat(2, 1fr); }
       .ov-cell:nth-child(2) { border-right: none; }
       .ov-cell:nth-child(1), .ov-cell:nth-child(2) { border-bottom: 1px solid var(--line); }
@@ -551,6 +682,7 @@
       <nav class="nav-links" aria-label="導覽列">
         <a href="#itinerary">行程規劃</a>
         <a href="#festivals">祭典與航班</a>
+        <a href="#food">在地美食</a>
         <a href="#planning">旅行預算</a>
         <a href="#checklist">出發清單</a>
       </nav>
@@ -640,6 +772,16 @@
 
       <div class="day-tabs dm" id="day-tabs" role="tablist" aria-label="選擇天數"></div>
       <div id="day-card-container"></div>
+
+      <div class="transit-bar" aria-label="交通預約與時刻表快速入口">
+        <span class="transit-bar-label dm">TRANSIT QUICK LINKS · 預約與時刻速查</span>
+        <div class="tag-row">
+          <a href="https://www.eki-net.com/en/jreast-train-reservation/top/index" target="_blank" rel="noopener noreferrer" class="map-btn">JR-EAST 新幹線劃位 ↗</a>
+          <a href="https://www.jrbustohoku.co.jp/towadako-oirase/ct/" target="_blank" rel="noopener noreferrer" class="map-btn">奧入瀨 JR 巴士時刻 ↗</a>
+          <a href="https://www.matsushima.or.jp/tw/" target="_blank" rel="noopener noreferrer" class="map-btn">松島觀光船班次 ↗</a>
+          <a href="https://loople-sendai.jp/en/about/" target="_blank" rel="noopener noreferrer" class="map-btn">るーぷる仙台路線 ↗</a>
+        </div>
+      </div>
     </section>
 
     <!-- Festivals & Flights -->
@@ -690,6 +832,36 @@
           </div>
           <div class="tag-row"><span class="tag">基地：仙台站連住 3 晚</span></div>
         </article>
+      </div>
+
+      <div class="survival-box" aria-label="祭典現場生存筆記">
+        <details class="survival-item">
+          <summary>
+            <span><span class="survival-badge dm">NOTE 01</span>祭典雨天備案與觀覽席禮儀</span>
+            <span class="survival-chevron">▾</span>
+          </summary>
+          <div class="survival-body">
+            青森睡魔祭與秋田竿燈祭付費觀覽席皆<strong>全面禁止撐傘</strong>（會遮擋後方視線），8 月東北偶有午後或夜間陣雨，建議隨身攜帶輕便兩截式雨衣與輕巧折疊坐墊；白天日照強、入夜略涼，採洋蔥式穿搭並備防蚊液最穩妥。
+          </div>
+        </details>
+        <details class="survival-item">
+          <summary>
+            <span><span class="survival-badge dm">NOTE 02</span>散場人潮與晚餐補給節奏</span>
+            <span class="survival-chevron">▾</span>
+          </summary>
+          <div class="survival-body">
+            秋田竿燈祭 <strong>18:15 起會場周邊交通管制</strong>，青森睡魔祭約 <strong>21:00 散場</strong>時車站與主幹道最擁擠。建議 17:30 前先用完晚餐或備好飲水與輕食，住宿鎖定青森站／秋田站步行 10 分鐘內商務飯店，散場後可直接步行回房休息。
+          </div>
+        </details>
+        <details class="survival-item">
+          <summary>
+            <span><span class="survival-badge dm">NOTE 03</span>中途下車與大型行李寄物對策</span>
+            <span class="survival-chevron">▾</span>
+          </summary>
+          <div class="survival-body">
+            D2 平泉中尊寺、D5 角館武家屋敷與 D9 山寺都屬於「帶行李順遊」的中途下車點。車站大型投幣式寄物櫃（約 ¥700–¥800）在祭典旺季容易客滿，建議早上抵達後第一時間先寄物，或利用連住 3 晚的基地飯店先寄放行李再輕裝移動。
+          </div>
+        </details>
       </div>
 
       <div class="flight-box">
@@ -744,6 +916,60 @@
             <canvas id="flight-trend-chart"></canvas>
           </div>
         </div>
+      </div>
+    </section>
+
+    <!-- Local Food Journal -->
+    <section class="section" id="food">
+      <div class="section-head">
+        <div>
+          <div class="section-kicker dm">LOCAL FLAVORS · AOMORI · AKITA · SENDAI</div>
+          <h2 class="section-title">在地美食手札</h2>
+        </div>
+      </div>
+
+      <div class="cards-3">
+        <article class="journal-card">
+          <div>
+            <span class="day-pill dm">AOMORI · 青森</span>
+            <h3>海味與蘋果之鄉</h3>
+            <p>古川市場・津輕街頭味</p>
+            <ul class="journal-list">
+              <li><strong>古川市場のっけ丼：</strong>自選干貝、鮪魚、海膽蓋飯（避開週二公休，排在 D4 早餐）。<a href="https://www.google.com/maps/search/?api=1&query=%E9%9D%92%E6%A3%AE%E9%AD%9A%E8%8F%9C%E3%82%BB%E3%83%B3%E3%82%BF%E3%83%BC+%E5%8F%A4%E5%B7%9D%E5%B8%82%E5%A0%B4" target="_blank" rel="noopener noreferrer" class="food-map-link">地圖 ↗</a><a href="https://nicklee.tw/2777/aomori-nokkedon/" target="_blank" rel="noopener noreferrer" class="food-blog-link">小氣少年食記 ↗</a></li>
+              <li><strong>味噌咖哩牛奶拉麵：</strong>青森靈魂名物「味の札幌 大西」，濃郁卻意外順口。<a href="https://www.google.com/maps/search/?api=1&query=%E5%91%B3%E3%81%AE%E6%9C%AD%E5%B9%8C+%E5%A4%A7%E8%A5%BF+%E9%9D%92%E6%A3%AE" target="_blank" rel="noopener noreferrer" class="food-map-link">地圖 ↗</a><a href="https://tenjo.tw/ajino-sapporo-oonishi/" target="_blank" rel="noopener noreferrer" class="food-blog-link">食記 ↗</a></li>
+              <li><strong>現烤蘋果派：</strong>車站旁 A-FACTORY 伴手禮與蘋果氣泡酒試飲。<a href="https://www.google.com/maps/search/?api=1&query=A-FACTORY+%E9%9D%92%E6%A3%AE" target="_blank" rel="noopener noreferrer" class="food-map-link">地圖 ↗</a></li>
+            </ul>
+          </div>
+          <div class="tag-row"><span class="tag">D2–D4 青森基地</span></div>
+        </article>
+
+        <article class="journal-card">
+          <div>
+            <span class="day-pill dm">AKITA · 秋田</span>
+            <h3>米香與稻庭烏龍</h3>
+            <p>角館武家屋敷・秋田市</p>
+            <ul class="journal-list">
+              <li><strong>佐藤養助 稻庭烏龍麵：</strong>日本三大烏龍之一，滑順彈牙，夏日點冷麵最消暑。<a href="https://www.google.com/maps/search/?api=1&query=%E4%BD%90%E8%97%A4%E9%A4%8A%E5%8A%A9+%E7%A7%8B%E7%94%B0" target="_blank" rel="noopener noreferrer" class="food-map-link">地圖 ↗</a><a href="https://baygolee.com/sato-yoske/" target="_blank" rel="noopener noreferrer" class="food-blog-link">食記 ↗</a></li>
+              <li><strong>比內地雞親子丼：</strong>角館與秋田市區名店「秋田比内地鶏や」，炭火雞肉配半熟蛋。<a href="https://www.google.com/maps/search/?api=1&query=%E7%A7%8B%E7%94%B0%E6%AF%94%E5%86%85%E5%9C%B0%E9%B6%8F%E3%82%84+%E7%A7%8B%E7%94%B0%E9%A7%85" target="_blank" rel="noopener noreferrer" class="food-map-link">地圖 ↗</a></li>
+              <li><strong>烤米棒鍋・味噌米棒串：</strong>秋田經典米食文化，車站周邊名店與夜市攤位可嚐鮮。<a href="https://www.google.com/maps/search/?api=1&query=%E3%81%8D%E3%82%8A%E3%81%9F%E3%82%93%E3%81%BD+%E7%A7%8B%E7%94%B0%E9%A7%85" target="_blank" rel="noopener noreferrer" class="food-map-link">地圖 ↗</a></li>
+            </ul>
+          </div>
+          <div class="tag-row"><span class="tag">D5–D6 角館／秋田</span></div>
+        </article>
+
+        <article class="journal-card">
+          <div>
+            <span class="day-pill dm">SENDAI · 仙台・松島</span>
+            <h3>炭烤牛舌與海灣鮮味</h3>
+            <p>仙台車站・松島海岸</p>
+            <ul class="journal-list">
+              <li><strong>炭烤厚切牛舌：</strong>善治郎、利久或司，祭典期間建議 17:00 前先去抽號碼牌。<a href="https://www.google.com/maps/search/?api=1&query=%E3%81%9F%E3%82%93%E3%82%84%E5%96%84%E6%B2%BB%E9%83%8E+%E4%BB%99%E5%8F%B0%E9%A7%85%E5%89%8D" target="_blank" rel="noopener noreferrer" class="food-map-link">地圖 ↗</a><a href="https://tohoku.letsgojp.com/archives/17952/" target="_blank" rel="noopener noreferrer" class="food-blog-link">樂吃購指南 ↗</a></li>
+              <li><strong>毛豆奶昔（ずんだシェイク）：</strong>仙台站「ずんだ茶寮」必喝，清爽帶毛豆香氣。<a href="https://www.google.com/maps/search/?api=1&query=%E3%81%9A%E3%82%93%E3%81%A0%E8%8C%B6%E5%AF%AE+%E4%BB%99%E5%8F%B0%E9%A7%85" target="_blank" rel="noopener noreferrer" class="food-map-link">地圖 ↗</a></li>
+              <li><strong>松島現烤牡蠣：</strong>松島魚市場與五大堂周邊現烤海味，配冰飲超滿足。<a href="https://www.google.com/maps/search/?api=1&query=%E6%9D%BE%E5%B3%B6%E3%81%95%E3%81%8B%E3%81%AA%E5%B8%82%E5%A0%B4" target="_blank" rel="noopener noreferrer" class="food-map-link">地圖 ↗</a></li>
+            </ul>
+          </div>
+          <div class="tag-row"><span class="tag">D6–D9 仙台基地</span></div>
+        </article>
       </div>
     </section>
 
@@ -835,7 +1061,7 @@
   <script>
     const DAYS = [
       {
-        day: 1, date: '2027/08/01 (日)', region: '千葉・宮城／東京', kanji: '成',
+        day: 1, short: '成田・仙台', date: '2027/08/01 (日)', region: '千葉・宮城／東京', kanji: '成',
         title: '成田入境領券，直奔仙台或宿東京',
         morning: '搭乘早班或午班機飛往東京成田機場。',
         afternoon: '入境補蓋短期停留章，領取 JR EAST PASS 10 日券（D1/10）。',
@@ -846,7 +1072,7 @@
         map: 'https://www.google.com/maps/dir/Narita+International+Airport/Sendai+Station'
       },
       {
-        day: 2, date: '2027/08/02 (一)', region: '岩手・青森', kanji: '森',
+        day: 2, short: '平泉・睡魔首夜', date: '2027/08/02 (一)', region: '岩手・青森', kanji: '森',
         title: '平泉中尊寺巡禮，初會青森睡魔首夜',
         morning: '搭東北新幹線前往平泉，參拜世界遺產中尊寺。',
         afternoon: '北上新青森轉青森站，參觀睡魔之家 WA・RASSE（¥620）。',
@@ -857,7 +1083,7 @@
         map: 'https://www.google.com/maps/dir/Sendai+Station/Hiraizumi+Station/Aomori+Station'
       },
       {
-        day: 3, date: '2027/08/03 (二)', region: '青森・奧入瀨', kanji: '溪',
+        day: 3, short: '奧入瀨・十和田', date: '2027/08/03 (二)', region: '青森・奧入瀨', kanji: '溪',
         title: '走進奧入瀨溪流森呼吸與十和田湖畔',
         morning: '搭 JR 巴士「みずうみ號」至石ヶ戸休憩所，溪流健行約 3 公里至雲井之瀑。',
         afternoon: '十和田湖休屋湖畔散步（乙女之像、十和田神社）。',
@@ -868,7 +1094,7 @@
         map: 'https://www.google.com/maps/dir/Aomori+Station/Oirase+Gorge/Lake+Towada'
       },
       {
-        day: 4, date: '2027/08/04 (三)', region: '青森・弘前', kanji: '弘',
+        day: 4, short: '古川・弘前・睡魔', date: '2027/08/04 (三)', region: '青森・弘前', kanji: '弘',
         title: '古川市場海鮮丼、弘前城與睡魔全員出動夜',
         morning: '早餐至青森魚菜中心（古川市場）自選のっけ丼（07:00–16:00）。',
         afternoon: '搭 JR 奧羽本線往返弘前城（¥320）搭配 100 円市區巴士。',
@@ -879,7 +1105,7 @@
         map: 'https://www.google.com/maps/dir/Aomori+Station/Hirosaki+Castle'
       },
       {
-        day: 5, date: '2027/08/05 (四)', region: '秋田・角館', kanji: '秋',
+        day: 5, short: '角館・秋田竿燈', date: '2027/08/05 (四)', region: '秋田・角館', kanji: '秋',
         title: '陸奧小京都角館，夜賞秋田竿燈祭',
         morning: '搭新幹線南下盛岡，轉秋田新幹線前往角館。',
         afternoon: '漫步角館武家屋敷通與午餐，隨後搭車前往秋田市。',
@@ -890,7 +1116,7 @@
         map: 'https://www.google.com/maps/dir/Aomori+Station/Kakunodate+Station/Akita+Station'
       },
       {
-        day: 6, date: '2027/08/06 (五)', region: '秋田・宮城仙台', kanji: '仙',
+        day: 6, short: '妙技・仙台七夕', date: '2027/08/06 (五)', region: '秋田・宮城仙台', kanji: '仙',
         title: '竿燈妙技大會後，橫越東北進駐仙台七夕夜',
         morning: 'Area Nakaichi 免費觀賞白天的「竿燈妙技大會」（09:20–15:00）。',
         afternoon: '搭乘秋田新幹線小町號直達仙台（約 2 小時 20 分）。',
@@ -901,7 +1127,7 @@
         map: 'https://www.google.com/maps/dir/Akita+Station/Sendai+Station'
       },
       {
-        day: 7, date: '2027/08/07 (六)', region: '宮城・松島', kanji: '松',
+        day: 7, short: '松島・瑞巖寺', date: '2027/08/07 (六)', region: '宮城・松島', kanji: '松',
         title: '日本三景松島灣遊船、烤牡蠣與瑞巖寺',
         morning: '搭 JR 仙石線至松島海岸，搭乘松島繞島觀光船（¥1,500）。',
         afternoon: '午餐品嚐烤牡蠣，參觀瑞巖寺（¥700）與五大堂。',
@@ -912,7 +1138,7 @@
         map: 'https://www.google.com/maps/dir/Sendai+Station/Matsushima-Kaigan+Station'
       },
       {
-        day: 8, date: '2027/08/08 (日)', region: '宮城・仙台市區', kanji: '八',
+        day: 8, short: '八木山・七夕最終', date: '2027/08/08 (日)', region: '宮城・仙台市區', kanji: '八',
         title: '八木山動物公園、仙台城跡與七夕最終夜',
         morning: '搭地下鐵東西線直達八木山動物公園（門票 ¥480）。',
         afternoon: '搭るーぷる仙台觀光巴士遊覽仙台城跡與瑞鳳殿（¥570）。',
@@ -923,7 +1149,7 @@
         map: 'https://www.google.com/maps/dir/Sendai+Station/Yagiyama+Zoological+Park/Sendai+Castle+Site'
       },
       {
-        day: 9, date: '2027/08/09 (一)', region: '山形山寺・東京', kanji: '山',
+        day: 9, short: '山寺・返東京', date: '2027/08/09 (一)', region: '山形山寺・東京', kanji: '山',
         title: '登階山寺立石寺遠眺，南下東京整裝',
         morning: '搭 JR 仙山線前往山寺（立石寺，門票 ¥300），登階參拜五大堂。',
         afternoon: '返仙台取行李，搭東北新幹線南下東京／上野入住。',
@@ -934,7 +1160,7 @@
         map: 'https://www.google.com/maps/dir/Sendai+Station/Yamadera+Station/Ueno+Station'
       },
       {
-        day: 10, date: '2027/08/10 (二)', region: '東京・成田返台', kanji: '旅',
+        day: 10, short: '東京・成田返台', date: '2027/08/10 (二)', region: '東京・成田返台', kanji: '旅',
         title: '帶著滿滿祭典回憶，搭乘 N\'EX 平安返台',
         morning: '東京市區採買（若前晚續住仙台可早訪仙台朝市）。',
         afternoon: '搭乘 N\'EX 成田特快前往東京成田機場，搭機返台。',
@@ -977,11 +1203,18 @@
 
     function renderDayTabs() {
       const tabs = document.getElementById('day-tabs');
-      tabs.innerHTML = DAYS.map(d => `
-        <button type="button" class="day-tab ${d.day === activeDay ? 'active' : ''}" data-day="${d.day}">
-          DAY ${String(d.day).padStart(2, '0')}
-        </button>
-      `).join('');
+      tabs.innerHTML = DAYS.map(d => {
+        const shortDate = d.date.slice(5, 10).replace(/^0/, '').replace('/0', '/');
+        return `
+          <button type="button" class="day-tab ${d.day === activeDay ? 'active' : ''}" data-day="${d.day}" role="tab" aria-selected="${d.day === activeDay}">
+            <span class="day-tab-top dm">
+              <span class="day-tab-num">DAY ${String(d.day).padStart(2, '0')}</span>
+              <span>${shortDate}</span>
+            </span>
+            <span class="day-tab-short">${d.short}</span>
+          </button>
+        `;
+      }).join('');
       tabs.querySelectorAll('.day-tab').forEach(btn => {
         btn.addEventListener('click', () => {
           activeDay = Number(btn.dataset.day);

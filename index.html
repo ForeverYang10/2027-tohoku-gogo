@@ -1,0 +1,132 @@
+<!doctype html>
+<html lang="zh-Hant">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <meta name="theme-color" content="#f5f4ed" />
+    <title>東北 GOGO 2027｜旅行計畫</title>
+    <link
+      rel="icon"
+      href="data:,"
+    />
+    <link rel="stylesheet" href="styles.css" />
+  </head>
+  <body id="top">
+    <header class="topbar">
+      <a class="brand" href="#" aria-label="東北 GOGO 首頁">
+        <span class="brand-mark">東</span>
+        <span class="brand-name">TOHOKU <b>GOGO</b><small>JOURNAL · 2027</small></span>
+      </a>
+      <nav class="main-nav" aria-label="主要導覽">
+        <a class="active" href="#itinerary">行程規劃</a>
+        <a href="#budget">旅行預算</a>
+        <a href="#checklist">出發清單</a>
+      </nav>
+      <a class="share-link" href="#checklist">準備出發 <span aria-hidden="true">↗</span></a>
+    </header>
+
+    <main>
+      <section class="hero">
+        <div class="hero-copy">
+          <div class="eyebrow"><span class="eyebrow-dot"></span> JAPAN · 東北六縣</div>
+          <h1>把 2027 的東北，<br />走成一段<span>故事。</span></h1>
+          <p>沿著海岸、山間鐵道與溫泉街，慢慢收集北日本的風景。</p>
+          <a class="primary-button" href="#itinerary">看看旅程安排 <span aria-hidden="true">↓</span></a>
+          <div class="hero-footnote"><span>01</span> PERSONAL TRAVEL PLAN <i></i> TAIWAN → TOHOKU</div>
+        </div>
+        <div class="hero-art" aria-label="東北山景插畫">
+          <div class="art-sun"></div>
+          <div class="art-mountain mountain-back"></div>
+          <div class="art-mountain mountain-mid"></div>
+          <div class="art-mountain mountain-front"></div>
+          <div class="art-cloud cloud-one"></div>
+          <div class="art-cloud cloud-two"></div>
+          <div class="art-label"><span>東北地方</span><b>TOHOKU, JAPAN</b></div>
+          <div class="art-stamp">旅の<br />はじまり</div>
+        </div>
+        <div class="hero-index">TRAVEL NOTES <span>—</span> 001</div>
+      </section>
+
+      <section class="trip-summary" aria-label="旅程概要">
+        <div class="summary-intro"><span class="section-kicker">THE OVERVIEW</span><strong>旅程概覽</strong></div>
+        <div class="summary-item"><span class="summary-icon">◷</span><div><small>旅行日期</small><strong id="date-summary">日期待決定</strong></div></div>
+        <div class="summary-item"><span class="summary-icon">⌁</span><div><small>預計天數</small><strong>8 天 7 夜</strong></div></div>
+        <div class="summary-item"><span class="summary-icon">⌖</span><div><small>造訪地點</small><strong>仙台・松島・青森・秋田</strong></div></div>
+        <label class="date-picker" for="departure-date">設定出發日 <span>＋</span><input id="departure-date" type="date" aria-label="設定出發日" /></label>
+      </section>
+
+      <section class="section itinerary-section" id="itinerary">
+        <div class="section-heading">
+          <div><span class="section-kicker">THE ROUTE · 01—08 DAYS</span><h2>沿著北緯 40°，<br class="mobile-break" />一路向北。</h2></div>
+          <p>從仙台出發，穿過古寺與海岸，<br />在青森的森林裡，為旅程畫下句點。</p>
+        </div>
+        <div class="route-line" aria-label="仙台至秋田的旅行路線">
+          <span class="route-point first"><i></i><b>仙台</b><small>SENDAI</small></span>
+          <span class="route-point"><i></i><b>平泉</b><small>HIRAIZUMI</small></span>
+          <span class="route-point"><i></i><b>青森</b><small>AOMORI</small></span>
+          <span class="route-point"><i></i><b>秋田</b><small>AKITA</small></span>
+          <span class="route-point last"><i></i><b>仙台</b><small>RETURN</small></span>
+        </div>
+        <div class="day-tabs" role="tablist" aria-label="選擇旅行日">
+          <button class="day-tab selected" role="tab" aria-selected="true" data-day="0"><small>DAY</small><b>01</b></button>
+          <button class="day-tab" role="tab" aria-selected="false" data-day="1"><small>DAY</small><b>02</b></button>
+          <button class="day-tab" role="tab" aria-selected="false" data-day="2"><small>DAY</small><b>03</b></button>
+          <button class="day-tab" role="tab" aria-selected="false" data-day="3"><small>DAY</small><b>04</b></button>
+          <button class="day-tab" role="tab" aria-selected="false" data-day="4"><small>DAY</small><b>05</b></button>
+          <button class="day-tab" role="tab" aria-selected="false" data-day="5"><small>DAY</small><b>06</b></button>
+          <button class="day-tab" role="tab" aria-selected="false" data-day="6"><small>DAY</small><b>07</b></button>
+          <button class="day-tab" role="tab" aria-selected="false" data-day="7"><small>DAY</small><b>08</b></button>
+        </div>
+        <article class="day-card" aria-live="polite">
+          <div class="day-card-main">
+            <div class="day-meta"><span id="day-number">DAY 01</span><span class="meta-divider"></span><span id="day-location">宮城縣・仙台</span></div>
+            <h3 id="day-title">抵達仙台，<br />讓旅程從牛舌開始。</h3>
+            <p id="day-description">抵達仙台機場後搭乘電車進市區。先放下行李，再到商店街吃一份熱騰騰的仙台牛舌。</p>
+            <div class="day-tags" id="day-tags"><span>仙台朝市</span><span>定禪寺通</span><span>牛舌晚餐</span></div>
+          </div>
+          <div class="day-card-aside">
+            <span class="aside-label">TODAY'S HIGHLIGHT</span>
+            <div class="highlight-illustration" id="highlight-illustration"><span>仙</span><i></i><b></b></div>
+            <div class="stay-row"><span>⌂</span><div><small>住宿建議</small><strong id="day-stay">仙台站周邊 · 1 晚</strong></div></div>
+            <div class="transport-row"><span>↗</span><div><small>移動方式</small><strong id="day-transport">機場電車・市區步行</strong></div></div>
+          </div>
+        </article>
+      </section>
+
+      <section class="planning-grid">
+        <article class="budget-card" id="budget">
+          <div class="card-topline"><span class="section-kicker">THE BUDGET · TWD</span><span class="card-number">02</span></div>
+          <h2>旅費先抓好，<br />玩得更自在。</h2>
+          <div class="budget-total"><small>每人預估總額</small><strong>NT$ 48,600</strong><span>依 2 人同行估算 · 尚未訂購</span></div>
+          <div class="budget-breakdown">
+            <div class="budget-row"><span><i class="dot dot-flight"></i>來回機票</span><b>NT$ 15,000</b><div class="bar"><i style="width: 31%"></i></div></div>
+            <div class="budget-row"><span><i class="dot dot-stay"></i>住宿 7 晚</span><b>NT$ 13,600</b><div class="bar"><i style="width: 28%"></i></div></div>
+            <div class="budget-row"><span><i class="dot dot-transport"></i>交通移動</span><b>NT$ 8,000</b><div class="bar"><i style="width: 16%"></i></div></div>
+            <div class="budget-row"><span><i class="dot dot-food"></i>餐飲・體驗</span><b>NT$ 12,000</b><div class="bar"><i style="width: 25%"></i></div></div>
+          </div>
+          <p class="fine-print">初步抓估，實際費用依日期、住宿與交通票券調整。</p>
+        </article>
+
+        <article class="checklist-card" id="checklist">
+          <div class="card-topline"><span class="section-kicker">BEFORE YOU GO</span><span class="card-number">03</span></div>
+          <div class="checklist-title"><div><h2>出發前，<br />慢慢準備。</h2><p>把想到的事情一項項勾起來。</p></div><div class="progress-ring" id="progress-ring"><strong>0%</strong></div></div>
+          <div class="checklist" id="checklist-items">
+            <label class="check-item"><input type="checkbox" data-task="passport" /><span class="custom-check"></span><span>確認護照效期與入境文件</span><small>重要</small></label>
+            <label class="check-item"><input type="checkbox" data-task="flight" /><span class="custom-check"></span><span>比較航班與行李規定</span></label>
+            <label class="check-item"><input type="checkbox" data-task="stay" /><span class="custom-check"></span><span>預訂各城市住宿</span></label>
+            <label class="check-item"><input type="checkbox" data-task="transport" /><span class="custom-check"></span><span>確認 JR 東日本周遊券適用範圍</span></label>
+            <label class="check-item"><input type="checkbox" data-task="insurance" /><span class="custom-check"></span><span>準備旅平險與網路方案</span></label>
+          </div>
+          <div class="checklist-footer"><span id="checklist-count">已完成 0 / 5 項</span><span>進度會自動儲存</span></div>
+        </article>
+      </section>
+
+      <section class="note-strip">
+        <span class="note-icon">✳</span><div><span class="section-kicker">A LITTLE REMINDER</span><p>這是一份正在長大的旅行計畫。日期、路線和預算，都可以再慢慢調整。</p></div>
+        <span class="note-side">GOOD TRIPS TAKE SHAPE<br />ONE NOTE AT A TIME.</span>
+      </section>
+    </main>
+    <footer><a class="footer-brand" href="#">TOHOKU <b>GOGO</b></a><span>2027 東北旅行計畫 · MADE FOR THE JOURNEY</span><a href="#top" aria-label="回到頁面頂端">回到頂端 ↑</a></footer>
+    <script src="script.js"></script>
+  </body>
+</html>

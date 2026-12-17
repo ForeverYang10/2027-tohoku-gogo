@@ -1846,12 +1846,12 @@
 
       <div class="flight-box" style="margin-top: 0;">
         <div class="flight-dest-tabs" role="tablist" aria-label="切換目的地機場">
-          <button type="button" class="flight-dest-tab active" role="tab" aria-selected="true" data-dest-tab="nrt">直飛東京成田（NRT）</button>
-          <button type="button" class="flight-dest-tab" role="tab" aria-selected="false" data-dest-tab="sdj">直飛仙台（SDJ）</button>
+          <button type="button" class="flight-dest-tab" role="tab" aria-selected="false" data-dest-tab="nrt">直飛東京成田（NRT）</button>
+          <button type="button" class="flight-dest-tab active" role="tab" aria-selected="true" data-dest-tab="sdj">直飛仙台（SDJ）</button>
         </div>
 
         <!-- Tab Panel 1: Narita NRT -->
-        <div id="flight-panel-nrt" class="flight-tab-panel" role="tabpanel">
+        <div id="flight-panel-nrt" class="flight-tab-panel" role="tabpanel" hidden="">
           <div class="section-head" style="margin-bottom: 10px;">
             <div>
               <h3 style="margin: 0; font-size: 17px;">直飛東京成田（NRT）｜搭配 JR EAST PASS 10 日券（¥50,000 / NT$10,228）</h3>
@@ -1980,7 +1980,7 @@
         </div>
 
         <!-- Tab Panel 2: Sendai SDJ -->
-        <div id="flight-panel-sdj" class="flight-tab-panel" role="tabpanel" hidden="">
+        <div id="flight-panel-sdj" class="flight-tab-panel" role="tabpanel">
           <div class="section-head" style="margin-bottom: 10px;">
             <div>
               <h3 style="margin: 0; font-size: 17px;">直飛仙台（SDJ）｜搭配 JR EAST PASS 5 日券（¥35,000＋短程約 ¥4,060 ≈ NT$7,990）</h3>
@@ -2060,7 +2060,7 @@
         <div>
           <div style="display: flex; flex-wrap: wrap; justify-content: space-between; align-items: center; gap: 10px; margin-bottom: 12px;">
             <div>
-              <h4 style="margin: 0; font-size: 15px; font-weight: 700;">票價歷史變化曲線（TWD｜單人來回含稅）</h4>
+              <h4 style="margin: 0; font-size: 15px; font-weight: 700;">票價歷史變化曲線：直飛仙台 SDJ（TWD｜單人來回含稅）</h4>
               <div id="trend-sync-meta" style="font-size: 12px; color: var(--muted); margin-top: 2px;">資料來源：Google 試算表「票價歷史紀錄」已同步（10/17–12/17，共 12 筆｜點擊下方圖例可開關各家航空曲線）</div>
             </div>
             <div class="filter-row" id="trend-controls">
@@ -2809,33 +2809,59 @@
       { key: '桃園 星宇 JX 804', label: '桃園 星宇 JX 804', borderColor: '#8d6e63', borderWidth: 1.8, hidden: true, data: [17177, 17202, 17210, 16581, 16589, 16591, 16604, 16589, 16098, 16102, 16104, 16107] },
       { key: '桃園 長榮 BR 196', label: '桃園 長榮 BR 196', borderColor: '#3f7d20', borderWidth: 1.8, hidden: true, data: [17895, 17954, 17962, 18149, 18157, 16704, 16717, 16702, 16211, 16215, 16217, 16220] },
       { key: '桃園 日航 JL 802', label: '桃園 日航 JL 802', borderColor: '#e4774f', borderWidth: 2.5, hidden: false, data: [15923, 16002, 16796, 16859, 16859, 15973, 20217, 20201, 20205, 19465, 19468, 19476] },
-      { key: '桃園虎航 IT 254 (仙台)', label: '桃園虎航 IT 254（仙台）', borderColor: '#9c27b0', borderDash: [4, 3], borderWidth: 2.2, hidden: false, data: [null, null, null, null, null, null, null, null, null, null, null, 15254] },
-      { key: '桃園星宇 JX 862 (仙台)', label: '桃園星宇 JX 862（仙台）', borderColor: '#00838f', borderDash: [4, 3], borderWidth: 2.2, hidden: false, data: [null, null, null, null, null, null, null, null, null, null, null, 19109] },
+      { key: '桃園虎航 IT 254 (仙台)', label: '桃園虎航 IT 254（仙台）', borderColor: '#9c27b0', borderDash: [4, 3], borderWidth: 2.2, hidden: false, data: [null, 14541, 14541, 14555, 14555, 14555, 14555, 15254, 15254, 15254, 15254, 15254] },
+      { key: '桃園星宇 JX 862 (仙台)', label: '桃園星宇 JX 862（仙台）', borderColor: '#00838f', borderDash: [4, 3], borderWidth: 2.2, hidden: false, data: [null, null, 18047, 18233, 18244, 18772, 18784, 19590, 19098, 19103, 19105, 19109] },
       { key: '桃園長榮 BR 118 (仙台)', label: '桃園長榮 BR 118（仙台）', borderColor: '#2e7d32', borderDash: [4, 3], borderWidth: 2.2, hidden: false, data: [null, null, null, null, null, null, null, null, null, null, null, 19946] }
     ];
     let flightTrendChart = null;
+    let activeFlightDest = 'nrt';
 
-    function renderFlightTrendChart() {
+    function isSendaiTrendItem(s) {
+      return /仙台|SDJ|IT\s*254|JX\s*862|BR\s*118/.test(`${s.key} ${s.label}`);
+    }
+
+    function getActiveTrendView() {
+      const series = TREND_SERIES.filter(s => activeFlightDest === 'sdj' ? isSendaiTrendItem(s) : !isSendaiTrendItem(s));
+      let startIdx = 0;
+      if (activeFlightDest === 'sdj') {
+        const firstValid = TREND_LABELS.findIndex((_, i) => series.some(s => s.data[i] != null));
+        if (firstValid > 0) startIdx = firstValid;
+      }
+      return {
+        labels: TREND_LABELS.slice(startIdx),
+        series: series.map(s => ({ ...s, data: s.data.slice(startIdx) }))
+      };
+    }
+
+    function renderFlightTrendChart(preserveHidden = true) {
       if (typeof Chart === 'undefined') return;
       const ctx = document.getElementById('flight-trend-chart');
       if (!ctx) return;
-      const datasets = TREND_SERIES.map((s, idx) => {
-        const existingHidden = flightTrendChart?.data?.datasets?.[idx]?.hidden;
-        return {
-          label: s.label,
-          data: s.data,
-          borderColor: s.borderColor,
-          backgroundColor: 'transparent',
-          borderDash: s.borderDash || [],
-          borderWidth: s.borderWidth,
-          tension: 0.25,
-          pointRadius: 3,
-          spanGaps: true,
-          hidden: typeof existingHidden === 'boolean' ? existingHidden : s.hidden
-        };
-      });
+      const view = getActiveTrendView();
+      const destTitle = document.querySelector('#flight-trend-chart')?.closest('.flight-box')?.querySelector('h4');
+      if (destTitle) {
+        destTitle.textContent = activeFlightDest === 'sdj'
+          ? '票價歷史變化曲線：直飛仙台 SDJ（TWD｜單人來回含稅）'
+          : '票價歷史變化曲線：直飛東京成田 NRT（TWD｜單人來回含稅）';
+      }
+      const prevMap = new Map();
+      if (preserveHidden && flightTrendChart?.data?.datasets) {
+        flightTrendChart.data.datasets.forEach(ds => prevMap.set(ds.label, ds.hidden));
+      }
+      const datasets = view.series.map(s => ({
+        label: s.label,
+        data: s.data,
+        borderColor: s.borderColor,
+        backgroundColor: 'transparent',
+        borderDash: s.borderDash || [],
+        borderWidth: s.borderWidth,
+        tension: 0.25,
+        pointRadius: activeFlightDest === 'sdj' ? 5 : 3,
+        spanGaps: true,
+        hidden: prevMap.has(s.label) ? prevMap.get(s.label) : s.hidden
+      }));
       if (flightTrendChart) {
-        flightTrendChart.data.labels = TREND_LABELS;
+        flightTrendChart.data.labels = view.labels;
         flightTrendChart.data.datasets = datasets;
         flightTrendChart.update();
         return;
@@ -2843,7 +2869,7 @@
       flightTrendChart = new Chart(ctx.getContext('2d'), {
         type: 'line',
         data: {
-          labels: TREND_LABELS,
+          labels: view.labels,
           datasets
         },
         options: {
@@ -2931,10 +2957,11 @@
 
     function setTrendVisibility(mode) {
       if (!flightTrendChart) return;
+      const view = getActiveTrendView();
       flightTrendChart.data.datasets.forEach((ds, idx) => {
         if (mode === 'all') ds.hidden = false;
         else if (mode === 'none') ds.hidden = true;
-        else ds.hidden = TREND_SERIES[idx].hidden;
+        else ds.hidden = view.series[idx] ? view.series[idx].hidden : false;
       });
       flightTrendChart.update();
     }
@@ -3141,6 +3168,9 @@
         const pSdj = document.getElementById('flight-panel-sdj');
         if (pNrt) pNrt.hidden = target !== 'nrt';
         if (pSdj) pSdj.hidden = target !== 'sdj';
+        activeFlightDest = target;
+        document.querySelectorAll('#trend-controls .filter-btn').forEach(b => b.classList.toggle('active', b.dataset.trend === 'default'));
+        renderFlightTrendChart(false);
       });
     });
 

@@ -1379,7 +1379,7 @@
     .nav-links, .day-tabs, .route-ribbon { scrollbar-width: none; }
 
     @media (max-width: 960px) {
-      .header-inner { flex-wrap: wrap; height: auto; padding: 10px 0; gap: 8px; }
+      .header-inner { flex-wrap: wrap; height: auto; padding-top: max(12px, env(safe-area-inset-top)); padding-bottom: 10px; gap: 8px; }
       .nav-links {
         order: 3;
         width: 100%;
@@ -1406,7 +1406,8 @@
     }
 
     @media (max-width: 640px) {
-      .container { padding: 0 14px; }
+      .container { padding: 0 16px; }
+      .header-inner { padding-top: max(12px, env(safe-area-inset-top)); padding-bottom: 8px; }
       .hero { padding: 26px 0 22px; }
       .hero h1 { font-size: 28px; }
       .hero-desc { font-size: 14px; margin: 14px 0 20px; }
@@ -1846,12 +1847,12 @@
 
       <div class="flight-box" style="margin-top: 0;">
         <div class="flight-dest-tabs" role="tablist" aria-label="切換目的地機場">
-          <button type="button" class="flight-dest-tab" role="tab" aria-selected="false" data-dest-tab="nrt">直飛東京成田（NRT）</button>
-          <button type="button" class="flight-dest-tab active" role="tab" aria-selected="true" data-dest-tab="sdj">直飛仙台（SDJ）</button>
+          <button type="button" class="flight-dest-tab active" role="tab" aria-selected="true" data-dest-tab="nrt">直飛東京成田（NRT）</button>
+          <button type="button" class="flight-dest-tab" role="tab" aria-selected="false" data-dest-tab="sdj">直飛仙台（SDJ）</button>
         </div>
 
         <!-- Tab Panel 1: Narita NRT -->
-        <div id="flight-panel-nrt" class="flight-tab-panel" role="tabpanel" hidden="">
+        <div id="flight-panel-nrt" class="flight-tab-panel" role="tabpanel">
           <div class="section-head" style="margin-bottom: 10px;">
             <div>
               <h3 style="margin: 0; font-size: 17px;">直飛東京成田（NRT）｜搭配 JR EAST PASS 10 日券（¥50,000 / NT$10,228）</h3>
@@ -1980,7 +1981,7 @@
         </div>
 
         <!-- Tab Panel 2: Sendai SDJ -->
-        <div id="flight-panel-sdj" class="flight-tab-panel" role="tabpanel">
+        <div id="flight-panel-sdj" class="flight-tab-panel" role="tabpanel" hidden="">
           <div class="section-head" style="margin-bottom: 10px;">
             <div>
               <h3 style="margin: 0; font-size: 17px;">直飛仙台（SDJ）｜搭配 JR EAST PASS 5 日券（¥35,000＋短程約 ¥4,060 ≈ NT$7,990）</h3>
@@ -2060,7 +2061,7 @@
         <div>
           <div style="display: flex; flex-wrap: wrap; justify-content: space-between; align-items: center; gap: 10px; margin-bottom: 12px;">
             <div>
-              <h4 style="margin: 0; font-size: 15px; font-weight: 700;">票價歷史變化曲線：直飛仙台 SDJ（TWD｜單人來回含稅）</h4>
+              <h4 style="margin: 0; font-size: 15px; font-weight: 700;">票價歷史變化曲線：直飛東京成田 NRT（TWD｜單人來回含稅）</h4>
               <div id="trend-sync-meta" style="font-size: 12px; color: var(--muted); margin-top: 2px;">資料來源：Google 試算表「票價歷史紀錄」已同步（10/17–12/17，共 12 筆｜點擊下方圖例可開關各家航空曲線）</div>
             </div>
             <div class="filter-row" id="trend-controls">

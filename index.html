@@ -750,7 +750,55 @@
       color: var(--muted);
       white-space: nowrap;
     }
+    .nav-links a {
+      position: relative;
+      padding: 6px 2px;
+      transition: color 0.18s ease;
+    }
     .nav-links a:hover { color: var(--ink); }
+    .nav-links a.active {
+      color: var(--green);
+      font-weight: 700;
+    }
+    .nav-links a.active::after {
+      content: '';
+      position: absolute;
+      left: 0;
+      right: 0;
+      bottom: -2px;
+      height: 2px;
+      border-radius: 999px;
+      background: var(--green);
+    }
+
+    .flight-dest-tabs {
+      display: inline-flex;
+      flex-wrap: wrap;
+      gap: 8px;
+      margin-bottom: 14px;
+      padding: 4px;
+      background: var(--paper-soft);
+      border: 1px solid var(--line);
+      border-radius: 12px;
+    }
+    .flight-dest-tab {
+      border: none;
+      background: transparent;
+      color: var(--muted);
+      font-family: inherit;
+      font-size: 13px;
+      font-weight: 600;
+      padding: 8px 16px;
+      border-radius: 9px;
+      cursor: pointer;
+      transition: all 0.18s ease;
+    }
+    .flight-dest-tab:hover { color: var(--ink); }
+    .flight-dest-tab.active {
+      background: var(--green);
+      color: #ffffff;
+    }
+    .flight-tab-panel[hidden] { display: none; }
 
     .header-cta {
       display: inline-flex;
@@ -1421,13 +1469,13 @@
         </div>
       </a>
       <nav class="nav-links" aria-label="導覽列">
-        <a href="#itinerary">行程規劃</a>
-        <a href="#festivals">三大祭典</a>
-        <a href="#flights">航班比價</a>
-        <a href="#food">在地美食</a>
-        <a href="#hotels">房價追蹤</a>
+        <a href="#itinerary" class="">行程規劃</a>
+        <a href="#festivals" class="">三大祭典</a>
+        <a href="#food" class="">在地美食</a>
+        <a href="#flights" class="">航班比價</a>
+        <a href="#hotels" class="">房價追蹤</a>
         <a href="#budget">旅行預算</a>
-        <a href="#checklist">出發清單</a>
+        <a href="#checklist" class="active">出發清單</a>
       </nav>
       <a href="https://docs.google.com/spreadsheets/d/1pVtrIfQmjfbgk3-gg7Vc9oHd5fOjesxTOa1hFQuw0ys/edit" target="_blank" rel="noopener noreferrer" class="header-cta">
         <span>協作試算表 ↗</span>
@@ -1733,44 +1781,105 @@
       </div>
     </section>
 
+    <!-- Local Food Journal -->
+    <section class="section" id="food">
+      <div class="section-head">
+        <div>
+          <div class="section-kicker dm">LOCAL FLAVORS · AOMORI · AKITA · SENDAI</div>
+          <h2 class="section-title">在地美食手札</h2>
+        </div>
+      </div>
+
+      <div class="cards-3">
+        <article class="journal-card">
+          <div>
+            <span class="day-pill dm">AOMORI · 青森</span>
+            <h3>海味與蘋果之鄉</h3>
+            <p>古川市場・津輕街頭味</p>
+            <ul class="journal-list">
+              <li><strong>古川市場のっけ丼：</strong>自選干貝、鮪魚、海膽蓋飯（避開週二公休，排在 D4 早餐）。<a href="https://www.google.com/maps/search/?api=1&amp;query=%E9%9D%92%E6%A3%AE%E9%AD%9A%E8%8F%9C%E3%82%BB%E3%83%B3%E3%82%BF%E3%83%BC+%E5%8F%A4%E5%B7%9D%E5%B8%82%E5%A0%B4" target="_blank" rel="noopener noreferrer" class="food-map-link">地圖 ↗</a><a href="https://nicklee.tw/2777/aomori-nokkedon/" target="_blank" rel="noopener noreferrer" class="food-blog-link">小氣少年食記 ↗</a></li>
+              <li><strong>味噌咖哩牛奶拉麵：</strong>青森靈魂名物「味の札幌 大西」，濃郁卻意外順口。<a href="https://www.google.com/maps/search/?api=1&amp;query=%E5%91%B3%E3%81%AE%E6%9C%AD%E5%B9%8C+%E5%A4%A7%E8%A5%BF+%E9%9D%92%E6%A3%AE" target="_blank" rel="noopener noreferrer" class="food-map-link">地圖 ↗</a><a href="https://tenjo.tw/ajino-sapporo-oonishi/" target="_blank" rel="noopener noreferrer" class="food-blog-link">食記 ↗</a></li>
+              <li><strong>現烤蘋果派：</strong>車站旁 A-FACTORY 伴手禮與蘋果氣泡酒試飲。<a href="https://www.google.com/maps/search/?api=1&amp;query=A-FACTORY+%E9%9D%92%E6%A3%AE" target="_blank" rel="noopener noreferrer" class="food-map-link">地圖 ↗</a></li>
+            </ul>
+          </div>
+          <div class="tag-row"><span class="tag">D2–D4 青森基地</span></div>
+        </article>
+
+        <article class="journal-card">
+          <div>
+            <span class="day-pill dm">AKITA · 秋田</span>
+            <h3>米香與稻庭烏龍</h3>
+            <p>角館武家屋敷・秋田市</p>
+            <ul class="journal-list">
+              <li><strong>佐藤養助 稻庭烏龍麵：</strong>日本三大烏龍之一，滑順彈牙，夏日點冷麵最消暑。<a href="https://www.google.com/maps/search/?api=1&amp;query=%E4%BD%90%E8%97%A4%E9%A4%8A%E5%8A%A9+%E7%A7%8B%E7%94%B0" target="_blank" rel="noopener noreferrer" class="food-map-link">地圖 ↗</a><a href="https://baygolee.com/sato-yoske/" target="_blank" rel="noopener noreferrer" class="food-blog-link">食記 ↗</a></li>
+              <li><strong>比內地雞親子丼：</strong>角館與秋田市區名店「秋田比内地鶏や」，炭火雞肉配半熟蛋。<a href="https://www.google.com/maps/search/?api=1&amp;query=%E7%A7%8B%E7%94%B0%E6%AF%94%E5%86%85%E5%9C%B0%E9%B6%8F%E3%82%84+%E7%A7%8B%E7%94%B0%E9%A7%85" target="_blank" rel="noopener noreferrer" class="food-map-link">地圖 ↗</a></li>
+              <li><strong>烤米棒鍋・味噌米棒串：</strong>秋田經典米食文化，車站周邊名店與夜市攤位可嚐鮮。<a href="https://www.google.com/maps/search/?api=1&amp;query=%E3%81%8D%E3%82%8A%E3%81%9F%E3%82%93%E3%81%BD+%E7%A7%8B%E7%94%B0%E9%A7%85" target="_blank" rel="noopener noreferrer" class="food-map-link">地圖 ↗</a></li>
+            </ul>
+          </div>
+          <div class="tag-row"><span class="tag">D5–D6 角館／秋田</span></div>
+        </article>
+
+        <article class="journal-card">
+          <div>
+            <span class="day-pill dm">SENDAI · 仙台・松島</span>
+            <h3>炭烤牛舌與海灣鮮味</h3>
+            <p>仙台車站・松島海岸</p>
+            <ul class="journal-list">
+              <li><strong>炭烤厚切牛舌：</strong>善治郎、利久或司，祭典期間建議 17:00 前先去抽號碼牌。<a href="https://www.google.com/maps/search/?api=1&amp;query=%E3%81%9F%E3%82%93%E3%82%84%E5%96%84%E6%B2%BB%E9%83%8E+%E4%BB%99%E5%8F%B0%E9%A7%85%E5%89%8D" target="_blank" rel="noopener noreferrer" class="food-map-link">地圖 ↗</a><a href="https://tohoku.letsgojp.com/archives/17952/" target="_blank" rel="noopener noreferrer" class="food-blog-link">樂吃購指南 ↗</a></li>
+              <li><strong>毛豆奶昔（ずんだシェイク）：</strong>仙台站「ずんだ茶寮」必喝，清爽帶毛豆香氣。<a href="https://www.google.com/maps/search/?api=1&amp;query=%E3%81%9A%E3%82%93%E3%81%A0%E8%8C%B6%E5%AF%AE+%E4%BB%99%E5%8F%B0%E9%A7%85" target="_blank" rel="noopener noreferrer" class="food-map-link">地圖 ↗</a></li>
+              <li><strong>松島現烤牡蠣：</strong>松島魚市場與五大堂周邊現烤海味，配冰飲超滿足。<a href="https://www.google.com/maps/search/?api=1&amp;query=%E6%9D%BE%E5%B3%B6%E3%81%95%E3%81%8B%E3%81%AA%E5%B8%82%E5%A0%B4" target="_blank" rel="noopener noreferrer" class="food-map-link">地圖 ↗</a></li>
+            </ul>
+          </div>
+          <div class="tag-row"><span class="tag">D6–D9 仙台基地</span></div>
+        </article>
+      </div>
+    </section>
+
     <!-- Flights -->
     <section class="section" id="flights">
       <div class="section-head">
         <div>
-          <div class="section-kicker dm">FLIGHTS · RMQ / TPE ↔ NRT</div>
+          <div class="section-kicker dm">FLIGHTS · RMQ / TPE ↔ NRT / SDJ</div>
           <h2 class="section-title">機票比價與歷史趨勢</h2>
         </div>
       </div>
 
       <div class="flight-box" style="margin-top: 0;">
-        <div class="section-head" style="margin-bottom: 10px;">
-          <div>
-            <h3 style="margin: 0; font-size: 17px;">2027/8/1–8/10 台中／桃園直飛成田（NRT）票價參考</h3>
-            <div id="flight-sync-meta" style="font-size: 12px; color: var(--muted); margin-top: 2px;">查詢基準：2026-12-17｜經濟艙 1 位成人來回含稅（已同步 Google 試算表）</div>
-          </div>
-          <div class="filter-row" id="flight-filters">
-            <button type="button" class="filter-btn active" data-filter="all">全部</button>
-            <button type="button" class="filter-btn" data-filter="RMQ">台中 RMQ</button>
-            <button type="button" class="filter-btn" data-filter="TPE">桃園 TPE</button>
-            <button type="button" class="filter-btn" data-filter="LCC">廉價航空</button>
-            <button type="button" class="filter-btn" data-filter="FSC">傳統航空</button>
-          </div>
+        <div class="flight-dest-tabs" role="tablist" aria-label="切換目的地機場">
+          <button type="button" class="flight-dest-tab active" role="tab" aria-selected="true" data-dest-tab="nrt">直飛東京成田（NRT）</button>
+          <button type="button" class="flight-dest-tab" role="tab" aria-selected="false" data-dest-tab="sdj">直飛仙台（SDJ）</button>
         </div>
 
-        <div class="table-wrap">
-          <table>
-            <thead>
-              <tr>
-                <th>出發地</th>
-                <th>航空公司</th>
-                <th>去程時間</th>
-                <th>回程航班／時間</th>
-                <th>單人來回</th>
-                <th>行李／餐飲</th>
-                <th>備註</th>
-              </tr>
-            </thead>
-            <tbody id="flight-tbody">
+        <!-- Tab Panel 1: Narita NRT -->
+        <div id="flight-panel-nrt" class="flight-tab-panel" role="tabpanel">
+          <div class="section-head" style="margin-bottom: 10px;">
+            <div>
+              <h3 style="margin: 0; font-size: 17px;">直飛東京成田（NRT）｜搭配 JR EAST PASS 10 日券（¥50,000 / NT$10,228）</h3>
+              <div id="flight-sync-meta" style="font-size: 12px; color: var(--muted); margin-top: 2px;">查詢基準：2026-12-17｜經濟艙 1 位成人來回含稅（已同步 Google 試算表）</div>
+            </div>
+            <div class="filter-row" id="flight-filters">
+              <button type="button" class="filter-btn active" data-filter="all">全部</button>
+              <button type="button" class="filter-btn" data-filter="RMQ">台中 RMQ</button>
+              <button type="button" class="filter-btn" data-filter="TPE">桃園 TPE</button>
+              <button type="button" class="filter-btn" data-filter="LCC">廉價航空</button>
+              <button type="button" class="filter-btn" data-filter="FSC">傳統航空</button>
+            </div>
+          </div>
+
+          <div class="table-wrap">
+            <table>
+              <thead>
+                <tr>
+                  <th>出發地</th>
+                  <th>航空公司</th>
+                  <th>去程時間</th>
+                  <th>回程航班／時間</th>
+                  <th>單人來回</th>
+                  <th>行李／餐飲</th>
+                  <th>備註</th>
+                </tr>
+              </thead>
+              <tbody id="flight-tbody">
         <tr>
           <td>台中 RMQ</td>
           <td style="font-weight: 600;">台灣虎航 IT 790</td>
@@ -1789,16 +1898,6 @@
           <td class="price-cell dm">NT$10,840</td>
           <td>含手提7kg，託運/餐食另購</td>
           <td style="color: var(--muted); font-size: 12px;">桃園出發最低價</td>
-        </tr>
-      
-        <tr>
-          <td>桃園 TPE</td>
-          <td style="font-weight: 600;">台灣虎航 IT 200</td>
-          <td class="dm">06:35–11:00</td>
-          <td class="dm" style="color: var(--ink);">IT 701 20:45–23:25</td>
-          <td class="price-cell dm">NT$12,009</td>
-          <td>不含託運行李</td>
-          <td style="color: var(--muted); font-size: 12px;">早去時段佳，D1可直衝仙台</td>
         </tr>
       
         <tr>
@@ -1870,46 +1969,95 @@
           <td>不含託運行李</td>
           <td style="color: var(--muted); font-size: 12px;">機型 787，另有 TR 875 晚回</td>
         </tr>
-      
-        <tr>
-          <td>桃園 TPE</td>
-          <td style="font-weight: 600;">台灣虎航 IT 254</td>
-          <td class="dm">13:45–18:10 (3h25m)</td>
-          <td class="dm" style="color: var(--ink);">IT 255 / 19:00–21:55 (3h55m)</td>
-          <td class="price-cell dm">NT$15,254</td>
-          <td>不含託運行李與機上餐食（廉航）</td>
-          <td style="color: var(--muted); font-size: 12px;">直飛仙台；可改用 JR PASS 5日券¥35,000＋短程約¥4,000（較飛成田省 ¥11,000／約 NT$2,250 交通費）</td>
-        </tr>
-      
-        <tr>
-          <td>桃園 TPE</td>
-          <td style="font-weight: 600;">星宇航空 JX 862</td>
-          <td class="dm">11:35–16:00 (3h25m)</td>
-          <td class="dm" style="color: var(--ink);">JX 863 / 17:20–20:10 (3h50m)</td>
-          <td class="price-cell dm">NT$19,109</td>
-          <td>含託運行李與機上餐飲（傳航，A330-900neo）</td>
-          <td style="color: var(--muted); font-size: 12px;">直飛仙台；可改用 JR PASS 5日券¥35,000＋短程約¥4,000（較飛成田省 ¥11,000／約 NT$2,250 交通費）</td>
-        </tr>
-      
-        <tr>
-          <td>桃園 TPE</td>
-          <td style="font-weight: 600;">長榮航空 BR 118</td>
-          <td class="dm">10:05–14:35 (3h30m)</td>
-          <td class="dm" style="color: var(--ink);">BR 117 / 16:05–18:55 (3h50m)</td>
-          <td class="price-cell dm">NT$19,946</td>
-          <td>含託運行李與機上餐飲（傳航，A321）</td>
-          <td style="color: var(--muted); font-size: 12px;">直飛仙台；可改用 JR PASS 5日券¥35,000＋短程約¥4,000（較飛成田省 ¥11,000／約 NT$2,250 交通費）</td>
-        </tr>
       </tbody>
-          </table>
+            </table>
+          </div>
+
+          <div class="tag-row" style="margin-top: 14px;">
+            <a href="https://www.google.com/travel/flights/search?tfs=CDEQAhoeEgoyMDI3LTA4LTAxagcIARIDUk1RcgcIARIDTlJUGh4SCjIwMjctMDgtMTBqBwgBEgNOUlRyBwgBEgNSTVFAAUgBUgNUV0R6bENqUklia3BFWkdNNWFXcFBURkZCUWtkVVVXZENSeTB0TFMwdExTMHRMWFJzZG1NeE5rRkJRVUZCUjNOcFF6ZFpSWEJaWVU5QkVnVkpWRGM1TUJvS0NLVktFQUFhQTFSWFJEZ3pjSlRnQVE9PboBBAgCEAI&amp;curr=TWD&amp;gl=TW&amp;hl=zh-Hant&amp;source=gemini" target="_blank" rel="noopener noreferrer" class="map-btn">台中 RMQ–NRT 即時航班 ↗</a>
+            <a href="https://www.google.com/travel/flights/search?tfs=CDEQAhogEgoyMDI3LTA4LTAxKABqBwgBEgNUUEVyBwgBEgNOUlQaHhIKMjAyNy0wOC0xMGoHCAESA05SVHIHCAESA1RQRUABSAFSA1RXRHpsQ2pSSWJtcEVOR3B1VDJWaVQwMUJRbm93Tm5kQ1J5MHRMUzB0TFMwdGRHSmlZbm96TVVGQlFVRkJSM05wUXpkWlJsOVliRmRCRWdWVFRETTVOQm9LQ001VUVBQWFBMVJYUkRnemNLYi9BUT09ugEECAIQAg&amp;curr=TWD&amp;gl=TW&amp;hl=zh-Hant&amp;source=gemini" target="_blank" rel="noopener noreferrer" class="map-btn">桃園 TPE–NRT 即時航班 ↗</a>
+          </div>
         </div>
 
-        <div class="tag-row" style="margin-top: 14px;">
-          <a href="https://www.google.com/travel/flights/search?tfs=CDEQAhoeEgoyMDI3LTA4LTAxagcIARIDUk1RcgcIARIDTlJUGh4SCjIwMjctMDgtMTBqBwgBEgNOUlRyBwgBEgNSTVFAAUgBUgNUV0R6bENqUklia3BFWkdNNWFXcFBURkZCUWtkVVVXZENSeTB0TFMwdExTMHRMWFJzZG1NeE5rRkJRVUZCUjNOcFF6ZFpSWEJaWVU5QkVnVkpWRGM1TUJvS0NLVktFQUFhQTFSWFJEZ3pjSlRnQVE9PboBBAgCEAI&amp;curr=TWD&amp;gl=TW&amp;hl=zh-Hant&amp;source=gemini" target="_blank" rel="noopener noreferrer" class="map-btn">台中 RMQ–NRT 即時航班 ↗</a>
-          <a href="https://www.google.com/travel/flights/search?tfs=CDEQAhogEgoyMDI3LTA4LTAxKABqBwgBEgNUUEVyBwgBEgNOUlQaHhIKMjAyNy0wOC0xMGoHCAESA05SVHIHCAESA1RQRUABSAFSA1RXRHpsQ2pSSWJtcEVOR3B1VDJWaVQwMUJRbm93Tm5kQ1J5MHRMUzB0TFMwdGRHSmlZbm96TVVGQlFVRkJSM05wUXpkWlJsOVliRmRCRWdWVFRETTVOQm9LQ001VUVBQWFBMVJYUkRnemNLYi9BUT09ugEECAIQAg&amp;curr=TWD&amp;gl=TW&amp;hl=zh-Hant&amp;source=gemini" target="_blank" rel="noopener noreferrer" class="map-btn">桃園 TPE–NRT 即時航班 ↗</a>
-        </div>
+        <!-- Tab Panel 2: Sendai SDJ -->
+        <div id="flight-panel-sdj" class="flight-tab-panel" role="tabpanel" hidden="">
+          <div class="section-head" style="margin-bottom: 10px;">
+            <div>
+              <h3 style="margin: 0; font-size: 17px;">直飛仙台（SDJ）｜搭配 JR EAST PASS 5 日券（¥35,000＋短程約 ¥4,060 ≈ NT$7,990）</h3>
+              <div style="font-size: 12px; color: var(--muted); margin-top: 2px;">查詢基準：2026-12-17｜經濟艙 1 位成人來回含稅；較飛成田省下兩段東京↔仙台交通與約 NT$2,238／人鐵路費</div>
+            </div>
+          </div>
 
-        <div style="margin-top: 24px; padding-top: 20px; border-top: 1px solid var(--line);">
+          <div class="table-wrap">
+            <table>
+              <thead>
+                <tr>
+                  <th>出發地</th>
+                  <th>航空公司</th>
+                  <th>去程時間</th>
+                  <th>回程航班／時間</th>
+                  <th>單人來回</th>
+                  <th>含 5日券＋短程（估）</th>
+                  <th>行李／餐飲</th>
+                  <th>備註</th>
+                </tr>
+              </thead>
+              <tbody id="flight-sdj-tbody">
+          <tr>
+            <td>桃園 TPE</td>
+            <td style="font-weight: 600;">台灣虎航 IT 200</td>
+            <td class="dm">06:35–11:00</td>
+            <td class="dm" style="color: var(--ink);">IT 701 20:45–23:25</td>
+            <td class="price-cell dm">NT$12,009</td>
+            <td class="dm" style="font-weight: 600; color: var(--green);">NT$19,999</td>
+            <td>不含託運行李</td>
+            <td style="color: var(--muted); font-size: 12px;">早去時段佳，D1可直衝仙台</td>
+          </tr>
+        
+          <tr>
+            <td>桃園 TPE</td>
+            <td style="font-weight: 600;">台灣虎航 IT 254</td>
+            <td class="dm">13:45–18:10 (3h25m)</td>
+            <td class="dm" style="color: var(--ink);">IT 255 / 19:00–21:55 (3h55m)</td>
+            <td class="price-cell dm">NT$15,254</td>
+            <td class="dm" style="font-weight: 600; color: var(--green);">NT$23,244</td>
+            <td>不含託運行李與機上餐食（廉航）</td>
+            <td style="color: var(--muted); font-size: 12px;">直飛仙台；可改用 JR PASS 5日券¥35,000＋短程約¥4,000（較飛成田省 ¥11,000／約 NT$2,250 交通費）</td>
+          </tr>
+        
+          <tr>
+            <td>桃園 TPE</td>
+            <td style="font-weight: 600;">星宇航空 JX 862</td>
+            <td class="dm">11:35–16:00 (3h25m)</td>
+            <td class="dm" style="color: var(--ink);">JX 863 / 17:20–20:10 (3h50m)</td>
+            <td class="price-cell dm">NT$19,109</td>
+            <td class="dm" style="font-weight: 600; color: var(--green);">NT$27,099</td>
+            <td>含託運行李與機上餐飲（傳航，A330-900neo）</td>
+            <td style="color: var(--muted); font-size: 12px;">直飛仙台；可改用 JR PASS 5日券¥35,000＋短程約¥4,000（較飛成田省 ¥11,000／約 NT$2,250 交通費）</td>
+          </tr>
+        
+          <tr>
+            <td>桃園 TPE</td>
+            <td style="font-weight: 600;">長榮航空 BR 118</td>
+            <td class="dm">10:05–14:35 (3h30m)</td>
+            <td class="dm" style="color: var(--ink);">BR 117 / 16:05–18:55 (3h50m)</td>
+            <td class="price-cell dm">NT$19,946</td>
+            <td class="dm" style="font-weight: 600; color: var(--green);">NT$27,936</td>
+            <td>含託運行李與機上餐飲（傳航，A321）</td>
+            <td style="color: var(--muted); font-size: 12px;">直飛仙台；可改用 JR PASS 5日券¥35,000＋短程約¥4,000（較飛成田省 ¥11,000／約 NT$2,250 交通費）</td>
+          </tr>
+        </tbody>
+            </table>
+          </div>
+
+          <div class="tag-row" style="margin-top: 14px;">
+            <a href="https://www.google.com/travel/flights/search?tfs=CDEQAhogEgoyMDI3LTA4LTAxKABqBwgBEgNUUEVyBwgBEgNTREoaHhIKMjAyNy0wOC0xMGoHCAESA1NESnIHCAESA1RQRUABSAFSA1RXRHpsQ2pSSVlsSjVjVXRwYVZRNVEyZEJRblJPVW1kQ1J5MHRMUzB0TFhSc1kyNHlNUzF1TWtGQlFVRkJSM05xWmpCelQzUk9MV1ZCRWdWSlZESTFOQm9LQ0paM0VBQWFBMVJYUkRnemNKN29BZz09ugEECAEQAQ&amp;curr=TWD&amp;gl=TW&amp;hl=zh-Hant&amp;source=gemini" target="_blank" rel="noopener noreferrer" class="map-btn">桃園 TPE–SDJ 即時航班 ↗</a>
+          </div>
+        </div>
+      </div>
+
+      <div class="flight-box" style="margin-top: 18px;">
+        <div>
           <div style="display: flex; flex-wrap: wrap; justify-content: space-between; align-items: center; gap: 10px; margin-bottom: 12px;">
             <div>
               <h4 style="margin: 0; font-size: 15px; font-weight: 700;">票價歷史變化曲線（TWD｜單人來回含稅）</h4>
@@ -1925,60 +2073,6 @@
             <canvas id="flight-trend-chart" width="845" height="260" style="display: block; box-sizing: border-box; height: 260px; width: 845px;"></canvas>
           </div>
         </div>
-      </div>
-    </section>
-
-    <!-- Local Food Journal -->
-    <section class="section" id="food">
-      <div class="section-head">
-        <div>
-          <div class="section-kicker dm">LOCAL FLAVORS · AOMORI · AKITA · SENDAI</div>
-          <h2 class="section-title">在地美食手札</h2>
-        </div>
-      </div>
-
-      <div class="cards-3">
-        <article class="journal-card">
-          <div>
-            <span class="day-pill dm">AOMORI · 青森</span>
-            <h3>海味與蘋果之鄉</h3>
-            <p>古川市場・津輕街頭味</p>
-            <ul class="journal-list">
-              <li><strong>古川市場のっけ丼：</strong>自選干貝、鮪魚、海膽蓋飯（避開週二公休，排在 D4 早餐）。<a href="https://www.google.com/maps/search/?api=1&amp;query=%E9%9D%92%E6%A3%AE%E9%AD%9A%E8%8F%9C%E3%82%BB%E3%83%B3%E3%82%BF%E3%83%BC+%E5%8F%A4%E5%B7%9D%E5%B8%82%E5%A0%B4" target="_blank" rel="noopener noreferrer" class="food-map-link">地圖 ↗</a><a href="https://nicklee.tw/2777/aomori-nokkedon/" target="_blank" rel="noopener noreferrer" class="food-blog-link">小氣少年食記 ↗</a></li>
-              <li><strong>味噌咖哩牛奶拉麵：</strong>青森靈魂名物「味の札幌 大西」，濃郁卻意外順口。<a href="https://www.google.com/maps/search/?api=1&amp;query=%E5%91%B3%E3%81%AE%E6%9C%AD%E5%B9%8C+%E5%A4%A7%E8%A5%BF+%E9%9D%92%E6%A3%AE" target="_blank" rel="noopener noreferrer" class="food-map-link">地圖 ↗</a><a href="https://tenjo.tw/ajino-sapporo-oonishi/" target="_blank" rel="noopener noreferrer" class="food-blog-link">食記 ↗</a></li>
-              <li><strong>現烤蘋果派：</strong>車站旁 A-FACTORY 伴手禮與蘋果氣泡酒試飲。<a href="https://www.google.com/maps/search/?api=1&amp;query=A-FACTORY+%E9%9D%92%E6%A3%AE" target="_blank" rel="noopener noreferrer" class="food-map-link">地圖 ↗</a></li>
-            </ul>
-          </div>
-          <div class="tag-row"><span class="tag">D2–D4 青森基地</span></div>
-        </article>
-
-        <article class="journal-card">
-          <div>
-            <span class="day-pill dm">AKITA · 秋田</span>
-            <h3>米香與稻庭烏龍</h3>
-            <p>角館武家屋敷・秋田市</p>
-            <ul class="journal-list">
-              <li><strong>佐藤養助 稻庭烏龍麵：</strong>日本三大烏龍之一，滑順彈牙，夏日點冷麵最消暑。<a href="https://www.google.com/maps/search/?api=1&amp;query=%E4%BD%90%E8%97%A4%E9%A4%8A%E5%8A%A9+%E7%A7%8B%E7%94%B0" target="_blank" rel="noopener noreferrer" class="food-map-link">地圖 ↗</a><a href="https://baygolee.com/sato-yoske/" target="_blank" rel="noopener noreferrer" class="food-blog-link">食記 ↗</a></li>
-              <li><strong>比內地雞親子丼：</strong>角館與秋田市區名店「秋田比内地鶏や」，炭火雞肉配半熟蛋。<a href="https://www.google.com/maps/search/?api=1&amp;query=%E7%A7%8B%E7%94%B0%E6%AF%94%E5%86%85%E5%9C%B0%E9%B6%8F%E3%82%84+%E7%A7%8B%E7%94%B0%E9%A7%85" target="_blank" rel="noopener noreferrer" class="food-map-link">地圖 ↗</a></li>
-              <li><strong>烤米棒鍋・味噌米棒串：</strong>秋田經典米食文化，車站周邊名店與夜市攤位可嚐鮮。<a href="https://www.google.com/maps/search/?api=1&amp;query=%E3%81%8D%E3%82%8A%E3%81%9F%E3%82%93%E3%81%BD+%E7%A7%8B%E7%94%B0%E9%A7%85" target="_blank" rel="noopener noreferrer" class="food-map-link">地圖 ↗</a></li>
-            </ul>
-          </div>
-          <div class="tag-row"><span class="tag">D5–D6 角館／秋田</span></div>
-        </article>
-
-        <article class="journal-card">
-          <div>
-            <span class="day-pill dm">SENDAI · 仙台・松島</span>
-            <h3>炭烤牛舌與海灣鮮味</h3>
-            <p>仙台車站・松島海岸</p>
-            <ul class="journal-list">
-              <li><strong>炭烤厚切牛舌：</strong>善治郎、利久或司，祭典期間建議 17:00 前先去抽號碼牌。<a href="https://www.google.com/maps/search/?api=1&amp;query=%E3%81%9F%E3%82%93%E3%82%84%E5%96%84%E6%B2%BB%E9%83%8E+%E4%BB%99%E5%8F%B0%E9%A7%85%E5%89%8D" target="_blank" rel="noopener noreferrer" class="food-map-link">地圖 ↗</a><a href="https://tohoku.letsgojp.com/archives/17952/" target="_blank" rel="noopener noreferrer" class="food-blog-link">樂吃購指南 ↗</a></li>
-              <li><strong>毛豆奶昔（ずんだシェイク）：</strong>仙台站「ずんだ茶寮」必喝，清爽帶毛豆香氣。<a href="https://www.google.com/maps/search/?api=1&amp;query=%E3%81%9A%E3%82%93%E3%81%A0%E8%8C%B6%E5%AF%AE+%E4%BB%99%E5%8F%B0%E9%A7%85" target="_blank" rel="noopener noreferrer" class="food-map-link">地圖 ↗</a></li>
-              <li><strong>松島現烤牡蠣：</strong>松島魚市場與五大堂周邊現烤海味，配冰飲超滿足。<a href="https://www.google.com/maps/search/?api=1&amp;query=%E6%9D%BE%E5%B3%B6%E3%81%95%E3%81%8B%E3%81%AA%E5%B8%82%E5%A0%B4" target="_blank" rel="noopener noreferrer" class="food-map-link">地圖 ↗</a></li>
-            </ul>
-          </div>
-          <div class="tag-row"><span class="tag">D6–D9 仙台基地</span></div>
-        </article>
       </div>
     </section>
 
@@ -2104,20 +2198,20 @@
             <div>
               <div class="section-kicker dm">BEFORE YOU GO</div>
               <h2 class="section-title" style="margin-bottom: 4px;">出發前搶票清單</h2>
-              <div id="check-count" style="font-size: 13px; color: var(--muted);">已完成 1 / 7 項（進度自動儲存）</div>
+              <div id="check-count" style="font-size: 13px; color: var(--muted);">已完成 0 / 7 項（進度自動儲存）</div>
             </div>
             <div class="ring-wrap">
               <svg viewBox="0 0 64 64" width="64" height="64">
                 <circle cx="32" cy="32" r="26" fill="none" stroke="#dedfd5" stroke-width="5"></circle>
-                <circle id="ring-progress" cx="32" cy="32" r="26" fill="none" stroke="#2f5c48" stroke-width="5" stroke-linecap="round" stroke-dasharray="163.36" stroke-dashoffset="140.48960000000002" transform="rotate(-90 32 32)"></circle>
+                <circle id="ring-progress" cx="32" cy="32" r="26" fill="none" stroke="#2f5c48" stroke-width="5" stroke-linecap="round" stroke-dasharray="163.36" stroke-dashoffset="163.36" transform="rotate(-90 32 32)"></circle>
               </svg>
-              <div id="ring-pct" class="ring-text dm">14%</div>
+              <div id="ring-pct" class="ring-text dm">0%</div>
             </div>
           </div>
 
           <div class="check-list" id="checklist-box">
-          <label class="check-item done">
-            <input type="checkbox" data-cid="c1" checked="">
+          <label class="check-item ">
+            <input type="checkbox" data-cid="c1">
             <div>
               <div class="check-title">鎖定並訂購 2027/8/1–10 台中／桃園↔成田來回機票</div>
               <div class="check-when">建議時程：2026年12月–2027年1月</div>
@@ -2435,14 +2529,20 @@
       });
     }
 
+    function isSendaiFlight(f) {
+      return f.dest === 'SDJ' || /仙台|SDJ|IT\s*254|JX\s*862|BR\s*118/.test(`${f.label} ${f.airline} ${f.note}`);
+    }
+
     function renderFlights(filter) {
       activeFlightFilter = filter;
-      const list = liveFlights.filter(f => {
+      const nrtList = liveFlights.filter(f => !isSendaiFlight(f)).filter(f => {
         if (filter === 'all') return true;
         if (filter === 'RMQ' || filter === 'TPE') return f.airport === filter;
         return f.type === filter;
       });
-      document.getElementById('flight-tbody').innerHTML = list.map(f => `
+      const sdjList = liveFlights.filter(f => isSendaiFlight(f));
+
+      document.getElementById('flight-tbody').innerHTML = nrtList.map(f => `
         <tr>
           <td>${f.label}</td>
           <td style="font-weight: 600;">${f.airline}</td>
@@ -2453,6 +2553,23 @@
           <td style="color: var(--muted); font-size: 12px;">${f.note}</td>
         </tr>
       `).join('');
+
+      const sdjEl = document.getElementById('flight-sdj-tbody');
+      if (sdjEl) {
+        const SDJ_RAIL_TWD = 7990; // 5-day pass ¥35,000 + local/airport ~¥4,060
+        sdjEl.innerHTML = sdjList.map(f => `
+          <tr>
+            <td>${f.label}</td>
+            <td style="font-weight: 600;">${f.airline}</td>
+            <td class="dm">${f.time}</td>
+            <td class="dm" style="color: var(--ink);">${f.returnTime || '—'}</td>
+            <td class="price-cell dm">NT$${f.price.toLocaleString()}</td>
+            <td class="dm" style="font-weight: 600; color: var(--green);">NT$${(f.price + SDJ_RAIL_TWD).toLocaleString()}</td>
+            <td>${f.bag}</td>
+            <td style="color: var(--muted); font-size: 12px;">${f.note}</td>
+          </tr>
+        `).join('');
+      }
     }
 
     function updateBudget() {
@@ -2495,14 +2612,14 @@
 
     function loadChecks() {
       try {
-        const raw = localStorage.getItem('tohoku_journal_checks');
-        return raw ? JSON.parse(raw) : { c1: true };
+        const raw = localStorage.getItem('tohoku_journal_checks_v2');
+        return raw ? JSON.parse(raw) : {};
       } catch (e) {
-        return { c1: true };
+        return {};
       }
     }
     function saveChecks(obj) {
-      try { localStorage.setItem('tohoku_journal_checks', JSON.stringify(obj)); } catch (e) {}
+      try { localStorage.setItem('tohoku_journal_checks_v2', JSON.stringify(obj)); } catch (e) {}
     }
 
     let checkState = loadChecks();
@@ -2635,8 +2752,10 @@
           const airlineFull = [cName, cCode].filter(Boolean).join(' ').trim();
           const bagText = cBag || '';
           const isLCC = bagText.includes('不含') || /虎航|獅子|樂桃|捷星|酷航/.test(airlineFull);
+          const isSDJ = /仙台|SDJ|IT\s*254|JX\s*862|BR\s*118/.test(`${cAir} ${cName} ${cCode} ${cNote}`);
           parsed.push({
             airport: isRMQ ? 'RMQ' : 'TPE',
+            dest: isSDJ ? 'SDJ' : 'NRT',
             label: cAir,
             airline: airlineFull,
             type: isLCC ? 'LCC' : 'FSC',
@@ -2689,7 +2808,10 @@
       { key: '桃園 國泰 CX 450', label: '桃園 國泰 CX 450', borderColor: '#2b7a78', borderWidth: 1.8, hidden: true, data: [13851, 14457, 14467, 14485, 14497, 15767, 15779, 15764, 15467, 15870, 15890, 15892] },
       { key: '桃園 星宇 JX 804', label: '桃園 星宇 JX 804', borderColor: '#8d6e63', borderWidth: 1.8, hidden: true, data: [17177, 17202, 17210, 16581, 16589, 16591, 16604, 16589, 16098, 16102, 16104, 16107] },
       { key: '桃園 長榮 BR 196', label: '桃園 長榮 BR 196', borderColor: '#3f7d20', borderWidth: 1.8, hidden: true, data: [17895, 17954, 17962, 18149, 18157, 16704, 16717, 16702, 16211, 16215, 16217, 16220] },
-      { key: '桃園 日航 JL 802', label: '桃園 日航 JL 802', borderColor: '#e4774f', borderWidth: 2.5, hidden: false, data: [15923, 16002, 16796, 16859, 16859, 15973, 20217, 20201, 20205, 19465, 19468, 19476] }
+      { key: '桃園 日航 JL 802', label: '桃園 日航 JL 802', borderColor: '#e4774f', borderWidth: 2.5, hidden: false, data: [15923, 16002, 16796, 16859, 16859, 15973, 20217, 20201, 20205, 19465, 19468, 19476] },
+      { key: '桃園虎航 IT 254 (仙台)', label: '桃園虎航 IT 254（仙台）', borderColor: '#9c27b0', borderDash: [4, 3], borderWidth: 2.2, hidden: false, data: [null, null, null, null, null, null, null, null, null, null, null, 15254] },
+      { key: '桃園星宇 JX 862 (仙台)', label: '桃園星宇 JX 862（仙台）', borderColor: '#00838f', borderDash: [4, 3], borderWidth: 2.2, hidden: false, data: [null, null, null, null, null, null, null, null, null, null, null, 19109] },
+      { key: '桃園長榮 BR 118 (仙台)', label: '桃園長榮 BR 118（仙台）', borderColor: '#2e7d32', borderDash: [4, 3], borderWidth: 2.2, hidden: false, data: [null, null, null, null, null, null, null, null, null, null, null, 19946] }
     ];
     let flightTrendChart = null;
 
@@ -3005,6 +3127,71 @@
         setTimeout(() => { copySourceBtn.textContent = origLabel; }, 2500);
       });
     }
+  
+    // Flight destination tab switch (NRT vs SDJ)
+    document.querySelectorAll('[data-dest-tab]').forEach(btn => {
+      btn.addEventListener('click', () => {
+        const target = btn.dataset.destTab;
+        document.querySelectorAll('[data-dest-tab]').forEach(b => {
+          const active = b.dataset.destTab === target;
+          b.classList.toggle('active', active);
+          b.setAttribute('aria-selected', active ? 'true' : 'false');
+        });
+        const pNrt = document.getElementById('flight-panel-nrt');
+        const pSdj = document.getElementById('flight-panel-sdj');
+        if (pNrt) pNrt.hidden = target !== 'nrt';
+        if (pSdj) pSdj.hidden = target !== 'sdj';
+      });
+    });
+
+    // Scroll spy: highlight active sticky nav link matching current section
+    (function initScrollSpy() {
+      const nav = document.querySelector('.nav-links');
+      if (!nav) return;
+      const links = Array.from(nav.querySelectorAll('a[href^="#"]'));
+      const targets = links
+        .map(a => ({ id: a.getAttribute('href').slice(1), link: a, el: document.getElementById(a.getAttribute('href').slice(1)) }))
+        .filter(item => item.el);
+      if (!targets.length) return;
+
+      let activeId = null;
+      let ticking = false;
+
+      function setActive(id) {
+        if (id === activeId) return;
+        activeId = id;
+        links.forEach(a => a.classList.toggle('active', a.getAttribute('href') === '#' + id));
+        const activeLink = links.find(a => a.classList.contains('active'));
+        if (activeLink && nav.scrollWidth > nav.clientWidth) {
+          const targetLeft = activeLink.offsetLeft - (nav.clientWidth / 2) + (activeLink.clientWidth / 2);
+          nav.scrollTo({ left: Math.max(0, targetLeft), behavior: 'smooth' });
+        }
+      }
+
+      function onScroll() {
+        if (ticking) return;
+        ticking = true;
+        requestAnimationFrame(() => {
+          const headerH = document.querySelector('header')?.offsetHeight || 72;
+          const probe = window.scrollY + headerH + Math.min(180, window.innerHeight * 0.25);
+          let current = targets[0].id;
+          for (const t of targets) {
+            const top = t.el.getBoundingClientRect().top + window.scrollY;
+            if (top <= probe) current = t.id;
+          }
+          if ((window.innerHeight + window.scrollY) >= (document.documentElement.scrollHeight - 40)) {
+            current = targets[targets.length - 1].id;
+          }
+          setActive(current);
+          ticking = false;
+        });
+      }
+
+      window.addEventListener('scroll', onScroll, { passive: true });
+      window.addEventListener('resize', onScroll, { passive: true });
+      onScroll();
+    })();
+
   </script>
 
 </body></html>

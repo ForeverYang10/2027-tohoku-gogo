@@ -1,13 +1,675 @@
 <!DOCTYPE html>
-<html lang="zh-Hant">
-<head>
-  <meta charset="UTF-8" />
-  <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
-  <meta name="theme-color" content="#f5f4ed" />
+<html lang="zh-Hant"><head>
+<script data-gemini-client-app-runtime="true" data-bard-client-injected="true">(function() {
+  // Rate limit: cap messages per 1000ms window to avoid freezing parent window on infinite log loops
+  var MAX_MESSAGES_PER_SEC = 100;
+  var windowStart = Date.now();
+  var sentCount = 0;
+  function postToParent(msg) {
+    var now = Date.now();
+    if (now - windowStart >= 1000) {
+      windowStart = now;
+      sentCount = 0;
+    }
+    if (sentCount >= MAX_MESSAGES_PER_SEC) {
+      return;
+    }
+    sentCount++;
+    window.parent.postMessage(msg, '*');
+  }
+
+  // 1. Console & Error Interception
+  var originalConsoleLog = console.log;
+  var originalConsoleWarn = console.warn;
+  var originalConsoleError = console.error;
+
+  function stringifyArg(arg) {
+    if (arg instanceof Error) {
+      return arg.message || String(arg);
+    }
+    if (typeof arg === 'object' && arg !== null) {
+      try {
+        return JSON.stringify(arg);
+      } catch (e) {
+        return '[Circular Object]';
+      }
+    }
+    return String(arg);
+  }
+
+  function stringifyArgs(args) {
+    var parts = [];
+    for (var i = 0; i < args.length; i++) {
+      parts.push(stringifyArg(args[i]));
+    }
+    return parts.join(' ');
+  }
+
+  function getErrorDetails(err) {
+    if (err instanceof Error) {
+      return {
+        message: err.message || String(err),
+        name: err.name || 'Error',
+        stack: err.stack || null
+      };
+    }
+    try {
+      return {
+        message: typeof err === 'string' ? err : JSON.stringify(err),
+        name: 'UnknownErrorType',
+        stack: null
+      };
+    } catch (e) {
+      return {
+        message: String(err),
+        name: 'UnknownErrorType',
+        stack: null
+      };
+    }
+  }
+
+  console.log = function() {
+    var args = Array.prototype.slice.call(arguments);
+    var message = stringifyArgs(args);
+    postToParent({
+      type: 'log',
+      level: 'log',
+      message: message,
+      timestamp: Date.now()
+    });
+    if (originalConsoleLog) {
+      originalConsoleLog.apply(console, args);
+    }
+  };
+
+  console.warn = function() {
+    var args = Array.prototype.slice.call(arguments);
+    var message = stringifyArgs(args);
+    postToParent({
+      type: 'log',
+      level: 'warn',
+      message: message,
+      timestamp: Date.now()
+    });
+    if (originalConsoleWarn) {
+      originalConsoleWarn.apply(console, args);
+    }
+  };
+
+  console.error = function() {
+    var args = Array.prototype.slice.call(arguments);
+    var errArg = null;
+    for (var i = 0; i < args.length; i++) {
+      if (args[i] instanceof Error || (args[i] && typeof args[i] === 'object' && 'stack' in args[i])) {
+        errArg = args[i];
+        break;
+      }
+    }
+    var first = args[0];
+    var details = getErrorDetails(errArg || first);
+    var name = first instanceof Error ? getErrorDetails(first).name : 'ConsoleLoggedError';
+    var message = args.length > 1 ? stringifyArgs(args) : details.message;
+    postToParent({
+      type: 'error',
+      source: 'CONSOLE_ERROR',
+      message: message,
+      name: name,
+      stack: details.stack,
+      timestamp: Date.now()
+    });
+    if (originalConsoleError) {
+      originalConsoleError.apply(console, args);
+    }
+  };
+
+  window.addEventListener('error', function(event) {
+    var details = event.error ? getErrorDetails(event.error) : {
+      message: event.message || 'Script error',
+      name: 'GlobalError',
+      stack: null
+    };
+    postToParent({
+      type: 'error',
+      source: 'global',
+      message: details.message,
+      name: details.name,
+      stack: details.stack,
+      timestamp: Date.now()
+    });
+  });
+
+  window.addEventListener('unhandledrejection', function(event) {
+    var details = getErrorDetails(event.reason);
+    postToParent({
+      type: 'error',
+      source: 'unhandledrejection',
+      message: details.message || 'Unhandled Promise Rejection',
+      name: details.name || 'UnhandledRejection',
+      stack: details.stack,
+      timestamp: Date.now()
+    });
+  });
+
+  // 2. Prevent Scroll Chaining
+(function() {
+  if (window.__GEMINI_SCROLL_CHAINING_GUARD_INSTALLED__) {
+    return;
+  }
+  window.__GEMINI_SCROLL_CHAINING_GUARD_INSTALLED__ = true;
+
+  var SCROLL_KEYS = {
+    'ArrowUp': 1, 'ArrowDown': 1, 'ArrowLeft': 1, 'ArrowRight': 1,
+    ' ': 1, 'Spacebar': 1, 'PageUp': 1, 'PageDown': 1, 'Home': 1, 'End': 1
+  };
+  var HORIZONTAL_KEYS = { 'ArrowLeft': 1, 'ArrowRight': 1 };
+  var SPACE_KEYS = { ' ': 1, 'Spacebar': 1 };
+  var INTERACTIVE_SPACE_SELECTOR =
+    "button, a, summary, [role='button'], [role='checkbox'], [role='tab'], [role='switch'], [role='menuitem'], [role='option'], [role='radio'], [role='slider']";
+
+  function isTextEntryTarget(target) {
+    if (!target) return false;
+    var tagName = target.tagName;
+    return tagName === 'INPUT' || tagName === 'TEXTAREA' ||
+      tagName === 'SELECT' || target.isContentEditable === true;
+  }
+
+  function isInteractiveSpaceTarget(target) {
+    if (!target) return false;
+    var tagName = target.tagName;
+    if (tagName === 'BUTTON' || tagName === 'A' || tagName === 'SUMMARY') {
+      return true;
+    }
+    return typeof target.closest === 'function' && Boolean(target.closest(INTERACTIVE_SPACE_SELECTOR));
+  }
+
+  function canScroll(node, horizontal) {
+    var overflows = horizontal ? node.scrollWidth > node.clientWidth
+                               : node.scrollHeight > node.clientHeight;
+    if (!overflows) return false;
+    var style = window.getComputedStyle(node);
+    var overflow = horizontal ? style.overflowX : style.overflowY;
+    return overflow === 'auto' || overflow === 'scroll';
+  }
+
+  function hasScrollableAncestor(target, horizontal) {
+    var node = target;
+    while (node && node !== document.documentElement) {
+      if (canScroll(node, horizontal)) return true;
+      node = node.parentElement;
+    }
+    return false;
+  }
+
+  function rootCanScroll(horizontal) {
+    var scroller = document.scrollingElement || document.documentElement;
+    if (!scroller) return false;
+    return horizontal ? scroller.scrollWidth > window.innerWidth + 1
+                      : scroller.scrollHeight > window.innerHeight + 1;
+  }
+
+  window.addEventListener('keydown', function(event) {
+    if (!SCROLL_KEYS[event.key]) return;
+    if (event.defaultPrevented) return;
+    if (event.altKey || event.metaKey || event.ctrlKey) return;
+    if (isTextEntryTarget(event.target)) return;
+    if (SPACE_KEYS[event.key] && isInteractiveSpaceTarget(event.target)) return;
+
+    var horizontal = !!HORIZONTAL_KEYS[event.key];
+    if (rootCanScroll(horizontal)) return;
+    if (hasScrollableAncestor(event.target, horizontal)) return;
+
+    event.preventDefault();
+  }, { passive: false });
+})();
+})();</script>
+<script data-bard-client-injected="true">(function() {
+  if (typeof document === 'undefined' || typeof window === 'undefined') {
+    return;
+  }
+  var SCHEME_RE = /^[a-zA-Z][a-zA-Z0-9+.-]*:/;
+  var PROTOCOL_RELATIVE_RE = /^\/\/[^/\s\\]/;
+
+  function postBlocked(href) {
+    if (window.parent && window.parent !== window) {
+      window.parent.postMessage(
+        {
+          type: 'blockedRelativeNavigation',
+          href: typeof href === 'string' ? href.slice(0, 200) : ''
+        },
+        '*'
+      );
+    }
+  }
+
+  function parseHttpUrl(raw) {
+    try {
+      var parsed = new URL(raw);
+      if (parsed.protocol === 'http:' || parsed.protocol === 'https:') {
+        return parsed;
+      }
+    } catch (err) {}
+    return null;
+  }
+
+  // SafeContentFrame runs on protocol 'blob:' with origin 'https://<hash>.scf.usercontent.goog'
+  // (or on 'https:' under unsafeDocumentWrite), so compare origin regardless of loc.protocol.
+  function isSameSandboxOriginHttpUrl(parsed) {
+    var loc = window.location;
+    return Boolean(loc && loc.origin && loc.origin !== 'null' && parsed.origin === loc.origin);
+  }
+
+  function isSameDocumentHashUrl(parsed) {
+    var loc = window.location;
+    if (!loc || !parsed.hash) {
+      return false;
+    }
+    return (
+      parsed.protocol === loc.protocol &&
+      parsed.origin === loc.origin &&
+      parsed.pathname === loc.pathname &&
+      parsed.search === loc.search
+    );
+  }
+
+  // Action-less forms and href="" resolve to the current blob: URL (plus a query string for GET),
+  // which cannot be re-fetched and lands on an error page instead of reloading the preview.
+  function isCurrentBlobDocumentUrl(parsed) {
+    var loc = window.location;
+    if (!loc || loc.protocol !== 'blob:' || parsed.protocol !== 'blob:') {
+      return false;
+    }
+    var currentHref = typeof loc.href === 'string' ? loc.href : '';
+    return parsed.href.split(/[?#]/)[0] === currentHref.split(/[?#]/)[0];
+  }
+
+  function getExternalBaseUrl() {
+    var baseEl = document.querySelector('base[href]');
+    if (!baseEl) {
+      return null;
+    }
+    var rawBase = (baseEl.getAttribute('href') || '').trim();
+    if (!rawBase) {
+      return null;
+    }
+    var candidate = PROTOCOL_RELATIVE_RE.test(rawBase) ? 'https:' + rawBase : rawBase;
+    var parsed = parseHttpUrl(candidate);
+    if (!parsed || isSameSandboxOriginHttpUrl(parsed)) {
+      return null;
+    }
+    return parsed;
+  }
+
+  function getTargetElement(target) {
+    if (!target) {
+      return null;
+    }
+    return target.nodeType === 1 ? target : target.parentElement || null;
+  }
+
+  function isPrimaryUnmodifiedClick(event) {
+    return (
+      (typeof event.button !== 'number' || event.button === 0) &&
+      !event.metaKey &&
+      !event.ctrlKey &&
+      !event.shiftKey &&
+      !event.altKey
+    );
+  }
+
+  function openExternalUrl(url) {
+    if (typeof window.open === 'function') {
+      window.open(url, '_blank', 'noopener,noreferrer');
+    }
+  }
+
+  function handleExternalOrSameOriginHttp(event, rawHref, parsed, targetAttr, forceOpenInNewTab) {
+    if (isSameDocumentHashUrl(parsed)) {
+      return;
+    }
+    if (isSameSandboxOriginHttpUrl(parsed)) {
+      event.preventDefault();
+      postBlocked(rawHref);
+      return;
+    }
+    if ((forceOpenInNewTab || targetAttr !== '_blank') && isPrimaryUnmodifiedClick(event)) {
+      event.preventDefault();
+      openExternalUrl(parsed.href);
+    }
+  }
+
+  // Bubble phase on window so guest SPA routers and document click listeners that call
+  // event.preventDefault() run before this fallback intercepts the navigation.
+  window.addEventListener('click', function(event) {
+    if (event.defaultPrevented) {
+      return;
+    }
+    var element = getTargetElement(event.target);
+    if (!element || typeof element.closest !== 'function') {
+      return;
+    }
+    var anchor = element.closest('a[href], area[href]');
+    if (!anchor || anchor.hasAttribute('download')) {
+      return;
+    }
+    var rawHref = (anchor.getAttribute('href') || '').trim();
+    // Empty href="" is a cross-document navigation to the current document (or <base href>), so it
+    // falls through to the external-base / blocked handling below instead of returning early.
+    if (rawHref.charAt(0) === '#') {
+      return;
+    }
+    var targetAttr = (anchor.getAttribute('target') || '').trim().toLowerCase();
+    var isBlob = Boolean(window.location && window.location.protocol === 'blob:');
+
+    if (PROTOCOL_RELATIVE_RE.test(rawHref)) {
+      var protoUrl = parseHttpUrl('https:' + rawHref);
+      if (protoUrl) {
+        handleExternalOrSameOriginHttp(event, rawHref, protoUrl, targetAttr, isBlob);
+      }
+      return;
+    }
+
+    if (SCHEME_RE.test(rawHref)) {
+      var scheme = rawHref.slice(0, rawHref.indexOf(':') + 1).toLowerCase();
+      if (scheme === 'file:') {
+        event.preventDefault();
+        postBlocked(rawHref);
+        return;
+      }
+      if (scheme !== 'http:' && scheme !== 'https:') {
+        return;
+      }
+      var httpUrl = parseHttpUrl(rawHref);
+      if (httpUrl) {
+        handleExternalOrSameOriginHttp(event, rawHref, httpUrl, targetAttr, false);
+      }
+      return;
+    }
+
+    var externalBase = getExternalBaseUrl();
+    if (externalBase) {
+      try {
+        var resolvedExternal = new URL(rawHref, externalBase.href);
+        if (resolvedExternal.protocol === 'http:' || resolvedExternal.protocol === 'https:') {
+          if (targetAttr !== '_blank' && isPrimaryUnmodifiedClick(event)) {
+            event.preventDefault();
+            openExternalUrl(resolvedExternal.href);
+          }
+          return;
+        }
+      } catch (err) {}
+    }
+
+    event.preventDefault();
+    postBlocked(rawHref);
+  });
+
+  // Bubble-phase submit fallback so relative/same-origin/actionless <form> submissions are blocked
+  // on browsers without Navigation API and on target="_blank" forms while preserving SPA onSubmit
+  // handlers that call event.preventDefault() and in-document method="dialog" forms.
+  window.addEventListener('submit', function(event) {
+    if (event.defaultPrevented) {
+      return;
+    }
+    var element = getTargetElement(event.target);
+    if (!element) {
+      return;
+    }
+    var form =
+      element.tagName && element.tagName.toUpperCase() === 'FORM'
+        ? element
+        : typeof element.closest === 'function'
+          ? element.closest('form')
+          : null;
+    if (!form || typeof form.getAttribute !== 'function') {
+      return;
+    }
+    var submitter = event.submitter;
+    var hasSubmitterMethod = Boolean(
+      submitter && typeof submitter.hasAttribute === 'function' && submitter.hasAttribute('formmethod')
+    );
+    var method = (
+      (hasSubmitterMethod ? submitter.getAttribute('formmethod') : form.getAttribute('method')) || ''
+    )
+      .trim()
+      .toLowerCase();
+    if (method === 'dialog') {
+      return;
+    }
+    var hasSubmitterAction = Boolean(
+      submitter && typeof submitter.hasAttribute === 'function' && submitter.hasAttribute('formaction')
+    );
+    var rawAction = (
+      (hasSubmitterAction ? submitter.getAttribute('formaction') : form.getAttribute('action')) || ''
+    ).trim();
+
+    if (PROTOCOL_RELATIVE_RE.test(rawAction)) {
+      var protoActionUrl = parseHttpUrl('https:' + rawAction);
+      if (protoActionUrl && isSameSandboxOriginHttpUrl(protoActionUrl)) {
+        event.preventDefault();
+        postBlocked(rawAction);
+      }
+      return;
+    }
+
+    if (SCHEME_RE.test(rawAction)) {
+      var actionScheme = rawAction.slice(0, rawAction.indexOf(':') + 1).toLowerCase();
+      if (actionScheme === 'file:') {
+        event.preventDefault();
+        postBlocked(rawAction);
+        return;
+      }
+      if (actionScheme !== 'http:' && actionScheme !== 'https:') {
+        return;
+      }
+      var httpActionUrl = parseHttpUrl(rawAction);
+      if (httpActionUrl && isSameSandboxOriginHttpUrl(httpActionUrl)) {
+        event.preventDefault();
+        postBlocked(rawAction);
+      }
+      return;
+    }
+
+    var externalBase = getExternalBaseUrl();
+    if (externalBase) {
+      try {
+        var resolvedAction = new URL(rawAction, externalBase.href);
+        if (
+          (resolvedAction.protocol === 'http:' || resolvedAction.protocol === 'https:') &&
+          !isSameSandboxOriginHttpUrl(resolvedAction)
+        ) {
+          return;
+        }
+      } catch (err) {}
+    }
+
+    event.preventDefault();
+    postBlocked(rawAction);
+  });
+
+  // Defense-in-depth for cross-document relative navigations that bypass click/submit (for example
+  // programmatic form.submit() or clicks whose propagation was stopped without preventDefault).
+  if (window.navigation && typeof window.navigation.addEventListener === 'function') {
+    window.navigation.addEventListener('navigate', function(event) {
+      if (
+        event.defaultPrevented ||
+        !event.cancelable ||
+        event.hashChange ||
+        event.downloadRequest ||
+        event.navigationType === 'reload'
+      ) {
+        return;
+      }
+      var dest = event.destination;
+      if (!dest || dest.sameDocument) {
+        return;
+      }
+      var destUrl = typeof dest.url === 'string' ? dest.url.trim() : '';
+      var isBlockedDest = false;
+      if (!destUrl || destUrl === 'about:blank' || destUrl === 'about:blank#blocked') {
+        isBlockedDest = true;
+      } else {
+        try {
+          var parsedDest = new URL(destUrl);
+          if (
+            parsedDest.protocol === 'file:' ||
+            ((parsedDest.protocol === 'http:' || parsedDest.protocol === 'https:') &&
+              isSameSandboxOriginHttpUrl(parsedDest)) ||
+            isCurrentBlobDocumentUrl(parsedDest)
+          ) {
+            isBlockedDest = true;
+          }
+        } catch (err) {
+          isBlockedDest = true;
+        }
+      }
+      if (!isBlockedDest) {
+        return;
+      }
+      event.preventDefault();
+      var sourceEl = event.sourceElement;
+      var reportedHref = '';
+      if (sourceEl && typeof sourceEl.getAttribute === 'function') {
+        reportedHref = (
+          sourceEl.getAttribute('formaction') ||
+          sourceEl.getAttribute('href') ||
+          sourceEl.getAttribute('action') ||
+          ''
+        ).trim();
+        if (!reportedHref && sourceEl.form && typeof sourceEl.form.getAttribute === 'function') {
+          reportedHref = (sourceEl.form.getAttribute('action') || '').trim();
+        }
+      }
+      if (
+        !reportedHref &&
+        destUrl &&
+        destUrl.charAt(0) !== ':' &&
+        destUrl.indexOf('blob:') !== 0 &&
+        destUrl !== 'about:blank' &&
+        destUrl !== 'about:blank#blocked'
+      ) {
+        reportedHref = destUrl;
+      }
+      postBlocked(reportedHref);
+    });
+  }
+})();</script>
+<script data-bard-client-injected="true" data-gemini-inline-edit="true">(function() {
+  if (typeof document === 'undefined' || typeof window === 'undefined') {
+    return;
+  }
+  document.addEventListener('input', function(event) {
+    var target = event.target;
+    if (
+      target &&
+      (target.isContentEditable === true ||
+        (typeof target.hasAttribute === 'function' && target.hasAttribute('contenteditable')))
+    ) {
+      if (!document.documentElement) {
+        return;
+      }
+      var clonedDoc = document.cloneNode(true);
+      var injectedScripts = clonedDoc.querySelectorAll('[data-bard-client-injected="true"]');
+      for (var i = 0; i < injectedScripts.length; i++) {
+        if (injectedScripts[i].parentNode) {
+          injectedScripts[i].parentNode.removeChild(injectedScripts[i]);
+        }
+      }
+      window.parent.postMessage(
+        {
+          type: 'inlineEdit',
+          html: '<!DOCTYPE html>\n' + clonedDoc.documentElement.outerHTML
+        },
+        '*'
+      );
+    }
+  });
+})();</script>
+<script data-bard-client-injected="true">(function() {
+  if (typeof document === 'undefined' || typeof window === 'undefined') {
+    return;
+  }
+  var OVERLAY_SELECTOR =
+    'dialog[open], [role="dialog"], [role="alertdialog"], [role="menu"], [role="listbox"], [role="combobox"][aria-expanded="true"]';
+
+  function isVisibleOverlay(element) {
+    if (element.closest('[hidden], [aria-hidden="true"], [inert]')) {
+      return false;
+    }
+    if (window.getComputedStyle(element).visibility === 'hidden') {
+      return false;
+    }
+    for (var cur = element; cur; cur = cur.parentElement) {
+      if (window.getComputedStyle(cur).display === 'none') {
+        return false;
+      }
+    }
+    return true;
+  }
+
+  function hasOpenOverlay() {
+    var candidates = document.querySelectorAll(OVERLAY_SELECTOR);
+    for (var i = 0; i < candidates.length; i++) {
+      if (isVisibleOverlay(candidates[i])) {
+        return true;
+      }
+    }
+    try {
+      if (document.querySelector('[popover]:popover-open')) {
+        return true;
+      }
+    } catch (err) {}
+    return false;
+  }
+
+  function isNonEmptySearchInput(target) {
+    return Boolean(target) &&
+      target.tagName === 'INPUT' &&
+      typeof target.type === 'string' &&
+      target.type.toLowerCase() === 'search' &&
+      typeof target.value === 'string' &&
+      target.value.length > 0;
+  }
+
+  function hasTextSelection() {
+    var selection = typeof window.getSelection === 'function' ? window.getSelection() : null;
+    return Boolean(selection) && !selection.isCollapsed && String(selection.toString()).trim().length > 0;
+  }
+
+  function isPlainEscape(event) {
+    return event.key === 'Escape' &&
+      !event.altKey && !event.ctrlKey && !event.metaKey && !event.shiftKey &&
+      !event.isComposing && !event.repeat && event.keyCode !== 229;
+  }
+
+  var blockedOnCapture = false;
+  window.addEventListener('keydown', function(event) {
+    if (event.key === 'Escape') {
+      blockedOnCapture =
+        hasOpenOverlay() || isNonEmptySearchInput(event.target) || hasTextSelection();
+    }
+  }, { capture: true });
+
+  window.addEventListener('keydown', function(event) {
+    if (!isPlainEscape(event) || event.defaultPrevented || blockedOnCapture) {
+      return;
+    }
+    setTimeout(function() {
+      if (event.defaultPrevented) {
+        return;
+      }
+      if (window.parent && window.parent !== window) {
+        window.parent.postMessage({ type: 'escapeKey' }, '*');
+      }
+    }, 0);
+  });
+})();</script>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
+  <meta name="theme-color" content="#f5f4ed">
   <title>東北 GOGO 2027｜三大祭十日旅行手帳</title>
-  <link rel="preconnect" href="https://fonts.googleapis.com" />
-  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
-  <link href="https://fonts.googleapis.com/css2?family=DM+Sans:ital,opsz,wght@0,9..40,400;0,9..40,500;0,9..40,700;1,9..40,400&family=Noto+Sans+TC:wght@400;500;700&display=swap" rel="stylesheet" />
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin="">
+  <link href="https://fonts.googleapis.com/css2?family=DM+Sans:ital,opsz,wght@0,9..40,400;0,9..40,500;0,9..40,700;1,9..40,400&amp;family=Noto+Sans+TC:wght@400;500;700&amp;display=swap" rel="stylesheet">
   <script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.1/dist/chart.umd.min.js"></script>
   <style>
     :root {
@@ -791,13 +1453,13 @@
           <div class="arch-frame">
             <span class="arch-stamp">旅のはじまり</span>
             <svg viewBox="0 0 280 300" style="width: 100%; height: auto; display: block;" role="img" aria-label="東北山景與夏陽極簡插畫">
-              <rect x="0" y="0" width="280" height="300" rx="140" fill="#f5f4ed" />
-              <circle cx="198" cy="88" r="28" fill="#e4774f" opacity="0.9" />
-              <path d="M 32 108 Q 52 94 74 108 Q 92 100 108 112" fill="none" stroke="#dedfd5" stroke-width="2.5" stroke-linecap="round" />
-              <path d="M 0 220 L 78 134 L 148 216 L 208 152 L 280 226 L 280 300 L 0 300 Z" fill="#2f5c48" />
-              <path d="M 78 134 L 58 156 L 76 152 L 88 160 L 100 158 Z" fill="#f5f4ed" />
-              <path d="M 208 152 L 190 171 L 206 168 L 218 175 L 228 172 Z" fill="#f5f4ed" />
-              <path d="M 0 248 Q 70 232 140 248 T 280 244 L 280 300 L 0 300 Z" fill="#1d2925" opacity="0.18" />
+              <rect x="0" y="0" width="280" height="300" rx="140" fill="#f5f4ed"></rect>
+              <circle cx="198" cy="88" r="28" fill="#e4774f" opacity="0.9"></circle>
+              <path d="M 32 108 Q 52 94 74 108 Q 92 100 108 112" fill="none" stroke="#dedfd5" stroke-width="2.5" stroke-linecap="round"></path>
+              <path d="M 0 220 L 78 134 L 148 216 L 208 152 L 280 226 L 280 300 L 0 300 Z" fill="#2f5c48"></path>
+              <path d="M 78 134 L 58 156 L 76 152 L 88 160 L 100 158 Z" fill="#f5f4ed"></path>
+              <path d="M 208 152 L 190 171 L 206 168 L 218 175 L 228 172 Z" fill="#f5f4ed"></path>
+              <path d="M 0 248 Q 70 232 140 248 T 280 244 L 280 300 L 0 300 Z" fill="#1d2925" opacity="0.18"></path>
               <text x="140" y="276" text-anchor="middle" font-size="11" letter-spacing="3" fill="#f5f4ed" font-family="DM Sans, sans-serif">AOMORI · AKITA · SENDAI</text>
             </svg>
           </div>
@@ -822,7 +1484,7 @@
       </div>
       <div class="ov-cell">
         <div class="ov-label dm">COUNTDOWN</div>
-        <div id="countdown-text" class="ov-value orange dm">還有 -- 天</div>
+        <div id="countdown-text" class="ov-value orange dm">還有 227 天</div>
       </div>
     </section>
 
@@ -844,15 +1506,139 @@
         <span class="route-arrow">→</span>
         <span class="route-stop"><span class="route-dot"></span>青森（住3晚）</span>
         <span class="route-arrow">→</span>
-        <span class="route-stop"><span class="route-dot"></span>角館・秋田</span>
+        <span class="route-stop"><span class="route-dot"></span>盛岡・角館・秋田</span>
         <span class="route-arrow">→</span>
         <span class="route-stop"><span class="route-dot"></span>仙台（住3晚）</span>
         <span class="route-arrow">→</span>
         <span class="route-stop"><span class="route-dot endpoint"></span>東京・成田</span>
       </div>
 
-      <div class="day-tabs dm" id="day-tabs" role="tablist" aria-label="選擇天數"></div>
-      <div id="day-card-container"></div>
+      <div class="day-tabs dm" id="day-tabs" role="tablist" aria-label="選擇天數">
+          <button type="button" class="day-tab active" data-day="1" role="tab" aria-selected="true">
+            <span class="day-tab-top dm">
+              <span class="day-tab-num">DAY 01</span>
+              <span>8/1</span>
+            </span>
+            <span class="day-tab-short">成田・仙台</span>
+          </button>
+        
+          <button type="button" class="day-tab " data-day="2" role="tab" aria-selected="false">
+            <span class="day-tab-top dm">
+              <span class="day-tab-num">DAY 02</span>
+              <span>8/2</span>
+            </span>
+            <span class="day-tab-short">平泉・睡魔首夜</span>
+          </button>
+        
+          <button type="button" class="day-tab " data-day="3" role="tab" aria-selected="false">
+            <span class="day-tab-top dm">
+              <span class="day-tab-num">DAY 03</span>
+              <span>8/3</span>
+            </span>
+            <span class="day-tab-short">奧入瀨・十和田</span>
+          </button>
+        
+          <button type="button" class="day-tab " data-day="4" role="tab" aria-selected="false">
+            <span class="day-tab-top dm">
+              <span class="day-tab-num">DAY 04</span>
+              <span>8/4</span>
+            </span>
+            <span class="day-tab-short">古川・弘前・睡魔</span>
+          </button>
+        
+          <button type="button" class="day-tab " data-day="5" role="tab" aria-selected="false">
+            <span class="day-tab-top dm">
+              <span class="day-tab-num">DAY 05</span>
+              <span>8/5</span>
+            </span>
+            <span class="day-tab-short">盛岡冷麵・竿燈</span>
+          </button>
+        
+          <button type="button" class="day-tab " data-day="6" role="tab" aria-selected="false">
+            <span class="day-tab-top dm">
+              <span class="day-tab-num">DAY 06</span>
+              <span>8/6</span>
+            </span>
+            <span class="day-tab-short">妙技・仙台七夕</span>
+          </button>
+        
+          <button type="button" class="day-tab " data-day="7" role="tab" aria-selected="false">
+            <span class="day-tab-top dm">
+              <span class="day-tab-num">DAY 07</span>
+              <span>8/7</span>
+            </span>
+            <span class="day-tab-short">松島・瑞巖寺</span>
+          </button>
+        
+          <button type="button" class="day-tab " data-day="8" role="tab" aria-selected="false">
+            <span class="day-tab-top dm">
+              <span class="day-tab-num">DAY 08</span>
+              <span>8/8</span>
+            </span>
+            <span class="day-tab-short">八木山・七夕最終</span>
+          </button>
+        
+          <button type="button" class="day-tab " data-day="9" role="tab" aria-selected="false">
+            <span class="day-tab-top dm">
+              <span class="day-tab-num">DAY 09</span>
+              <span>8/9</span>
+            </span>
+            <span class="day-tab-short">山寺・返東京</span>
+          </button>
+        
+          <button type="button" class="day-tab " data-day="10" role="tab" aria-selected="false">
+            <span class="day-tab-top dm">
+              <span class="day-tab-num">DAY 10</span>
+              <span>8/10</span>
+            </span>
+            <span class="day-tab-short">東京・成田返台</span>
+          </button>
+        </div>
+      <div id="day-card-container">
+        <article class="day-card">
+          <div>
+            <div class="day-meta dm">
+              <span class="day-pill">DAY 01</span>
+              <span>2027/08/01 (日)</span>
+              <span>·</span>
+              <span>千葉・宮城／東京</span>
+            </div>
+            <h3 class="day-title">成田入境領券，直奔仙台或宿東京</h3>
+            <div class="timeline-slots">
+              <div class="slot-item"><div class="slot-label">上午</div>搭乘早班或午班機飛往東京成田機場。</div>
+              <div class="slot-item"><div class="slot-label">下午</div>入境補蓋短期停留章，領取 JR EAST PASS 10 日券（D1/10）。</div>
+              <div class="slot-item evening"><div class="slot-label">晚上／祭典重點</div>早午班機轉 N'EX＋東北新幹線直達仙台；若搭虎航台中晚班機（19:55抵）則宿東京或上野。</div>
+            </div>
+            <div class="tag-row">
+              <span class="tag">市區車站周邊住宿</span>
+              <a href="https://www.google.com/maps/dir/Narita+International+Airport/Sendai+Station" target="_blank" rel="noopener noreferrer" class="map-btn">開啟 Google 地圖路線 ↗</a>
+            </div>
+          </div>
+          <aside class="day-aside">
+            <div>
+              <div class="aside-label dm">TODAY'S STAMP</div>
+              <div class="kanji-seal">成</div>
+            </div>
+            <div class="aside-block">
+              <div class="aside-label">住宿建議</div>
+              <div style="font-weight: 600; margin-top: 3px;">仙台站或東京／上野站商務飯店</div>
+            </div>
+            <div class="aside-block">
+              <div class="aside-label">移動方式</div>
+              <div style="font-weight: 600; margin-top: 3px;">N'EX ＋ 東北新幹線</div>
+            </div>
+          </aside>
+          <div class="day-map-box">
+            <div class="map-embed-head">
+              <span style="font-size: 13px; font-weight: 600;">當日景點地圖預覽</span>
+              <div class="filter-row" id="day-map-pins">
+                <button type="button" class="filter-btn active" data-pin-q="Narita International Airport">成田機場</button><button type="button" class="filter-btn " data-pin-q="仙台駅">仙台站</button><button type="button" class="filter-btn " data-pin-q="上野駅">東京上野站</button>
+              </div>
+            </div>
+            <iframe id="day-map-iframe" class="map-embed-frame" loading="lazy" referrerpolicy="no-referrer-when-downgrade" title="DAY 1 景點地圖" src="https://maps.google.com/maps?q=Narita%20International%20Airport&amp;hl=zh-TW&amp;z=13&amp;output=embed"></iframe>
+          </div>
+        </article>
+      </div>
 
       <div class="transit-bar" aria-label="交通預約與時刻表快速入口">
         <span class="transit-bar-label dm">TRANSIT QUICK LINKS · 預約與時刻速查</span>
@@ -959,7 +1745,7 @@
         <div class="section-head" style="margin-bottom: 10px;">
           <div>
             <h3 style="margin: 0; font-size: 17px;">2027/8/1–8/10 台中／桃園直飛成田（NRT）票價參考</h3>
-            <div id="flight-sync-meta" style="font-size: 12px; color: var(--muted); margin-top: 2px;">查詢基準：2026-12-16｜經濟艙 1 位成人來回含稅</div>
+            <div id="flight-sync-meta" style="font-size: 12px; color: var(--muted); margin-top: 2px;">查詢基準：2026-12-17｜經濟艙 1 位成人來回含稅（已同步 Google 試算表）</div>
           </div>
           <div class="filter-row" id="flight-filters">
             <button type="button" class="filter-btn active" data-filter="all">全部</button>
@@ -977,25 +1763,126 @@
                 <th>出發地</th>
                 <th>航空公司</th>
                 <th>去程時間</th>
+                <th>回程航班／時間</th>
                 <th>單人來回</th>
                 <th>行李／餐飲</th>
                 <th>備註</th>
               </tr>
             </thead>
-            <tbody id="flight-tbody"></tbody>
+            <tbody id="flight-tbody">
+        <tr>
+          <td>台中 RMQ</td>
+          <td style="font-weight: 600;">台灣虎航 IT 790</td>
+          <td class="dm">15:30–19:55</td>
+          <td class="dm" style="color: var(--ink);">IT 791 11:50–14:30</td>
+          <td class="price-cell dm">NT$10,009</td>
+          <td>不含託運行李</td>
+          <td style="color: var(--muted); font-size: 12px;">機型 A320，加20kg行李約NT$12,000–12,500</td>
+        </tr>
+      
+        <tr>
+          <td>桃園 TPE</td>
+          <td style="font-weight: 600;">泰國獅子航空 SL 394</td>
+          <td class="dm">12:10–16:20</td>
+          <td class="dm" style="color: var(--ink);">SL 395 17:20–20:25</td>
+          <td class="price-cell dm">NT$10,840</td>
+          <td>含手提7kg，託運/餐食另購</td>
+          <td style="color: var(--muted); font-size: 12px;">桃園出發最低價</td>
+        </tr>
+      
+        <tr>
+          <td>桃園 TPE</td>
+          <td style="font-weight: 600;">台灣虎航 IT 200</td>
+          <td class="dm">06:35–11:00</td>
+          <td class="dm" style="color: var(--ink);">IT 701 20:45–23:25</td>
+          <td class="price-cell dm">NT$12,009</td>
+          <td>不含託運行李</td>
+          <td style="color: var(--muted); font-size: 12px;">早去時段佳，D1可直衝仙台</td>
+        </tr>
+      
+        <tr>
+          <td>桃園 TPE</td>
+          <td style="font-weight: 600;">樂桃航空 MM 626</td>
+          <td class="dm">10:50–15:20</td>
+          <td class="dm" style="color: var(--ink);">MM 623 16:55–19:40（另有 MM 627 22:15–01:00+1）</td>
+          <td class="price-cell dm">NT$13,398</td>
+          <td>不含託運行李</td>
+          <td style="color: var(--muted); font-size: 12px;">另有紅眼班機 MM 620 (02:00-06:30)</td>
+        </tr>
+      
+        <tr>
+          <td>桃園 TPE</td>
+          <td style="font-weight: 600;">中華航空 CI 108</td>
+          <td class="dm">14:35–19:00</td>
+          <td class="dm" style="color: var(--ink);">CI 101 14:30–17:15（另有 CI 107 09:35–12:15）</td>
+          <td class="price-cell dm">NT$15,204</td>
+          <td>含行李與餐飲</td>
+          <td style="color: var(--muted); font-size: 12px;">傳統航空最低價；CI 104(12:10)為NT$15,640</td>
+        </tr>
+      
+        <tr>
+          <td>桃園 TPE</td>
+          <td style="font-weight: 600;">國泰航空 CX 450</td>
+          <td class="dm">13:00–17:15</td>
+          <td class="dm" style="color: var(--ink);">CX 451 15:45–18:25</td>
+          <td class="price-cell dm">NT$15,892</td>
+          <td>含行李與餐飲</td>
+          <td style="color: var(--muted); font-size: 12px;">午去</td>
+        </tr>
+      
+        <tr>
+          <td>桃園 TPE</td>
+          <td style="font-weight: 600;">星宇航空 JX 804</td>
+          <td class="dm">15:00–19:25</td>
+          <td class="dm" style="color: var(--ink);">JX 805 20:40–23:20（另有 JX 801 14:10–16:50）</td>
+          <td class="price-cell dm">NT$16,107</td>
+          <td>含行李與餐飲</td>
+          <td style="color: var(--muted); font-size: 12px;">JX 802(10:40)為NT$16,583</td>
+        </tr>
+      
+        <tr>
+          <td>桃園 TPE</td>
+          <td style="font-weight: 600;">長榮航空 BR 196</td>
+          <td class="dm">15:20–19:40</td>
+          <td class="dm" style="color: var(--ink);">BR 197 14:25–17:05（另有 BR 195 20:40–23:20）</td>
+          <td class="price-cell dm">NT$16,220</td>
+          <td>含行李與餐飲</td>
+          <td style="color: var(--muted); font-size: 12px;">早班BR 184(07:55)為NT$17,672</td>
+        </tr>
+      
+        <tr>
+          <td>桃園 TPE</td>
+          <td style="font-weight: 600;">日本航空 JL 802</td>
+          <td class="dm">10:00–14:30</td>
+          <td class="dm" style="color: var(--ink);">JL 809 18:05–20:45</td>
+          <td class="price-cell dm">NT$19,476</td>
+          <td>含行李與餐飲</td>
+          <td style="color: var(--muted); font-size: 12px;">早午去</td>
+        </tr>
+      
+        <tr>
+          <td>桃園 TPE</td>
+          <td style="font-weight: 600;">酷航 TR 866</td>
+          <td class="dm">06:45–11:15</td>
+          <td class="dm" style="color: var(--ink);">TR 867 12:30–15:10（另有 TR 875 21:15–23:55）</td>
+          <td class="price-cell dm">NT$16,862</td>
+          <td>不含託運行李</td>
+          <td style="color: var(--muted); font-size: 12px;">機型 787，另有 TR 875 晚回</td>
+        </tr>
+      </tbody>
           </table>
         </div>
 
         <div class="tag-row" style="margin-top: 14px;">
-          <a href="https://www.google.com/travel/flights/search?tfs=CDEQAhoeEgoyMDI3LTA4LTAxagcIARIDUk1RcgcIARIDTlJUGh4SCjIwMjctMDgtMTBqBwgBEgNOUlRyBwgBEgNSTVFAAUgBUgNUV0R6bENqUklia3BFWkdNNWFXcFBURkZCUWtkVVVXZENSeTB0TFMwdExTMHRMWFJzZG1NeE5rRkJRVUZCUjNOcFF6ZFpSWEJaWVU5QkVnVkpWRGM1TUJvS0NLVktFQUFhQTFSWFJEZ3pjSlRnQVE9PboBBAgCEAI&curr=TWD&gl=TW&hl=zh-Hant&source=gemini" target="_blank" rel="noopener noreferrer" class="map-btn">台中 RMQ–NRT 即時航班 ↗</a>
-          <a href="https://www.google.com/travel/flights/search?tfs=CDEQAhogEgoyMDI3LTA4LTAxKABqBwgBEgNUUEVyBwgBEgNOUlQaHhIKMjAyNy0wOC0xMGoHCAESA05SVHIHCAESA1RQRUABSAFSA1RXRHpsQ2pSSWJtcEVOR3B1VDJWaVQwMUJRbm93Tm5kQ1J5MHRMUzB0TFMwdGRHSmlZbm96TVVGQlFVRkJSM05wUXpkWlJsOVliRmRCRWdWVFRETTVOQm9LQ001VUVBQWFBMVJYUkRnemNLYi9BUT09ugEECAIQAg&curr=TWD&gl=TW&hl=zh-Hant&source=gemini" target="_blank" rel="noopener noreferrer" class="map-btn">桃園 TPE–NRT 即時航班 ↗</a>
+          <a href="https://www.google.com/travel/flights/search?tfs=CDEQAhoeEgoyMDI3LTA4LTAxagcIARIDUk1RcgcIARIDTlJUGh4SCjIwMjctMDgtMTBqBwgBEgNOUlRyBwgBEgNSTVFAAUgBUgNUV0R6bENqUklia3BFWkdNNWFXcFBURkZCUWtkVVVXZENSeTB0TFMwdExTMHRMWFJzZG1NeE5rRkJRVUZCUjNOcFF6ZFpSWEJaWVU5QkVnVkpWRGM1TUJvS0NLVktFQUFhQTFSWFJEZ3pjSlRnQVE9PboBBAgCEAI&amp;curr=TWD&amp;gl=TW&amp;hl=zh-Hant&amp;source=gemini" target="_blank" rel="noopener noreferrer" class="map-btn">台中 RMQ–NRT 即時航班 ↗</a>
+          <a href="https://www.google.com/travel/flights/search?tfs=CDEQAhogEgoyMDI3LTA4LTAxKABqBwgBEgNUUEVyBwgBEgNOUlQaHhIKMjAyNy0wOC0xMGoHCAESA05SVHIHCAESA1RQRUABSAFSA1RXRHpsQ2pSSWJtcEVOR3B1VDJWaVQwMUJRbm93Tm5kQ1J5MHRMUzB0TFMwdGRHSmlZbm96TVVGQlFVRkJSM05wUXpkWlJsOVliRmRCRWdWVFRETTVOQm9LQ001VUVBQWFBMVJYUkRnemNLYi9BUT09ugEECAIQAg&amp;curr=TWD&amp;gl=TW&amp;hl=zh-Hant&amp;source=gemini" target="_blank" rel="noopener noreferrer" class="map-btn">桃園 TPE–NRT 即時航班 ↗</a>
         </div>
 
         <div style="margin-top: 24px; padding-top: 20px; border-top: 1px solid var(--line);">
           <div style="display: flex; flex-wrap: wrap; justify-content: space-between; align-items: center; gap: 10px; margin-bottom: 12px;">
             <div>
               <h4 style="margin: 0; font-size: 15px; font-weight: 700;">票價歷史變化曲線（TWD｜單人來回含稅）</h4>
-              <div id="trend-sync-meta" style="font-size: 12px; color: var(--muted); margin-top: 2px;">資料來源：Google 試算表「票價歷史紀錄」每日累積（點擊下方圖例可開關各家航空曲線）</div>
+              <div id="trend-sync-meta" style="font-size: 12px; color: var(--muted); margin-top: 2px;">資料來源：Google 試算表「票價歷史紀錄」已同步（10/17–12/17，共 12 筆｜點擊下方圖例可開關各家航空曲線）</div>
             </div>
             <div class="filter-row" id="trend-controls">
               <button type="button" class="filter-btn active" data-trend="default">預設精選</button>
@@ -1004,7 +1891,7 @@
             </div>
           </div>
           <div style="position: relative; height: 260px;">
-            <canvas id="flight-trend-chart"></canvas>
+            <canvas id="flight-trend-chart" width="845" height="260" style="display: block; box-sizing: border-box; height: 260px; width: 845px;"></canvas>
           </div>
         </div>
       </div>
@@ -1026,9 +1913,9 @@
             <h3>海味與蘋果之鄉</h3>
             <p>古川市場・津輕街頭味</p>
             <ul class="journal-list">
-              <li><strong>古川市場のっけ丼：</strong>自選干貝、鮪魚、海膽蓋飯（避開週二公休，排在 D4 早餐）。<a href="https://www.google.com/maps/search/?api=1&query=%E9%9D%92%E6%A3%AE%E9%AD%9A%E8%8F%9C%E3%82%BB%E3%83%B3%E3%82%BF%E3%83%BC+%E5%8F%A4%E5%B7%9D%E5%B8%82%E5%A0%B4" target="_blank" rel="noopener noreferrer" class="food-map-link">地圖 ↗</a><a href="https://nicklee.tw/2777/aomori-nokkedon/" target="_blank" rel="noopener noreferrer" class="food-blog-link">小氣少年食記 ↗</a></li>
-              <li><strong>味噌咖哩牛奶拉麵：</strong>青森靈魂名物「味の札幌 大西」，濃郁卻意外順口。<a href="https://www.google.com/maps/search/?api=1&query=%E5%91%B3%E3%81%AE%E6%9C%AD%E5%B9%8C+%E5%A4%A7%E8%A5%BF+%E9%9D%92%E6%A3%AE" target="_blank" rel="noopener noreferrer" class="food-map-link">地圖 ↗</a><a href="https://tenjo.tw/ajino-sapporo-oonishi/" target="_blank" rel="noopener noreferrer" class="food-blog-link">食記 ↗</a></li>
-              <li><strong>現烤蘋果派：</strong>車站旁 A-FACTORY 伴手禮與蘋果氣泡酒試飲。<a href="https://www.google.com/maps/search/?api=1&query=A-FACTORY+%E9%9D%92%E6%A3%AE" target="_blank" rel="noopener noreferrer" class="food-map-link">地圖 ↗</a></li>
+              <li><strong>古川市場のっけ丼：</strong>自選干貝、鮪魚、海膽蓋飯（避開週二公休，排在 D4 早餐）。<a href="https://www.google.com/maps/search/?api=1&amp;query=%E9%9D%92%E6%A3%AE%E9%AD%9A%E8%8F%9C%E3%82%BB%E3%83%B3%E3%82%BF%E3%83%BC+%E5%8F%A4%E5%B7%9D%E5%B8%82%E5%A0%B4" target="_blank" rel="noopener noreferrer" class="food-map-link">地圖 ↗</a><a href="https://nicklee.tw/2777/aomori-nokkedon/" target="_blank" rel="noopener noreferrer" class="food-blog-link">小氣少年食記 ↗</a></li>
+              <li><strong>味噌咖哩牛奶拉麵：</strong>青森靈魂名物「味の札幌 大西」，濃郁卻意外順口。<a href="https://www.google.com/maps/search/?api=1&amp;query=%E5%91%B3%E3%81%AE%E6%9C%AD%E5%B9%8C+%E5%A4%A7%E8%A5%BF+%E9%9D%92%E6%A3%AE" target="_blank" rel="noopener noreferrer" class="food-map-link">地圖 ↗</a><a href="https://tenjo.tw/ajino-sapporo-oonishi/" target="_blank" rel="noopener noreferrer" class="food-blog-link">食記 ↗</a></li>
+              <li><strong>現烤蘋果派：</strong>車站旁 A-FACTORY 伴手禮與蘋果氣泡酒試飲。<a href="https://www.google.com/maps/search/?api=1&amp;query=A-FACTORY+%E9%9D%92%E6%A3%AE" target="_blank" rel="noopener noreferrer" class="food-map-link">地圖 ↗</a></li>
             </ul>
           </div>
           <div class="tag-row"><span class="tag">D2–D4 青森基地</span></div>
@@ -1040,9 +1927,9 @@
             <h3>米香與稻庭烏龍</h3>
             <p>角館武家屋敷・秋田市</p>
             <ul class="journal-list">
-              <li><strong>佐藤養助 稻庭烏龍麵：</strong>日本三大烏龍之一，滑順彈牙，夏日點冷麵最消暑。<a href="https://www.google.com/maps/search/?api=1&query=%E4%BD%90%E8%97%A4%E9%A4%8A%E5%8A%A9+%E7%A7%8B%E7%94%B0" target="_blank" rel="noopener noreferrer" class="food-map-link">地圖 ↗</a><a href="https://baygolee.com/sato-yoske/" target="_blank" rel="noopener noreferrer" class="food-blog-link">食記 ↗</a></li>
-              <li><strong>比內地雞親子丼：</strong>角館與秋田市區名店「秋田比内地鶏や」，炭火雞肉配半熟蛋。<a href="https://www.google.com/maps/search/?api=1&query=%E7%A7%8B%E7%94%B0%E6%AF%94%E5%86%85%E5%9C%B0%E9%B6%8F%E3%82%84+%E7%A7%8B%E7%94%B0%E9%A7%85" target="_blank" rel="noopener noreferrer" class="food-map-link">地圖 ↗</a></li>
-              <li><strong>烤米棒鍋・味噌米棒串：</strong>秋田經典米食文化，車站周邊名店與夜市攤位可嚐鮮。<a href="https://www.google.com/maps/search/?api=1&query=%E3%81%8D%E3%82%8A%E3%81%9F%E3%82%93%E3%81%BD+%E7%A7%8B%E7%94%B0%E9%A7%85" target="_blank" rel="noopener noreferrer" class="food-map-link">地圖 ↗</a></li>
+              <li><strong>佐藤養助 稻庭烏龍麵：</strong>日本三大烏龍之一，滑順彈牙，夏日點冷麵最消暑。<a href="https://www.google.com/maps/search/?api=1&amp;query=%E4%BD%90%E8%97%A4%E9%A4%8A%E5%8A%A9+%E7%A7%8B%E7%94%B0" target="_blank" rel="noopener noreferrer" class="food-map-link">地圖 ↗</a><a href="https://baygolee.com/sato-yoske/" target="_blank" rel="noopener noreferrer" class="food-blog-link">食記 ↗</a></li>
+              <li><strong>比內地雞親子丼：</strong>角館與秋田市區名店「秋田比内地鶏や」，炭火雞肉配半熟蛋。<a href="https://www.google.com/maps/search/?api=1&amp;query=%E7%A7%8B%E7%94%B0%E6%AF%94%E5%86%85%E5%9C%B0%E9%B6%8F%E3%82%84+%E7%A7%8B%E7%94%B0%E9%A7%85" target="_blank" rel="noopener noreferrer" class="food-map-link">地圖 ↗</a></li>
+              <li><strong>烤米棒鍋・味噌米棒串：</strong>秋田經典米食文化，車站周邊名店與夜市攤位可嚐鮮。<a href="https://www.google.com/maps/search/?api=1&amp;query=%E3%81%8D%E3%82%8A%E3%81%9F%E3%82%93%E3%81%BD+%E7%A7%8B%E7%94%B0%E9%A7%85" target="_blank" rel="noopener noreferrer" class="food-map-link">地圖 ↗</a></li>
             </ul>
           </div>
           <div class="tag-row"><span class="tag">D5–D6 角館／秋田</span></div>
@@ -1054,9 +1941,9 @@
             <h3>炭烤牛舌與海灣鮮味</h3>
             <p>仙台車站・松島海岸</p>
             <ul class="journal-list">
-              <li><strong>炭烤厚切牛舌：</strong>善治郎、利久或司，祭典期間建議 17:00 前先去抽號碼牌。<a href="https://www.google.com/maps/search/?api=1&query=%E3%81%9F%E3%82%93%E3%82%84%E5%96%84%E6%B2%BB%E9%83%8E+%E4%BB%99%E5%8F%B0%E9%A7%85%E5%89%8D" target="_blank" rel="noopener noreferrer" class="food-map-link">地圖 ↗</a><a href="https://tohoku.letsgojp.com/archives/17952/" target="_blank" rel="noopener noreferrer" class="food-blog-link">樂吃購指南 ↗</a></li>
-              <li><strong>毛豆奶昔（ずんだシェイク）：</strong>仙台站「ずんだ茶寮」必喝，清爽帶毛豆香氣。<a href="https://www.google.com/maps/search/?api=1&query=%E3%81%9A%E3%82%93%E3%81%A0%E8%8C%B6%E5%AF%AE+%E4%BB%99%E5%8F%B0%E9%A7%85" target="_blank" rel="noopener noreferrer" class="food-map-link">地圖 ↗</a></li>
-              <li><strong>松島現烤牡蠣：</strong>松島魚市場與五大堂周邊現烤海味，配冰飲超滿足。<a href="https://www.google.com/maps/search/?api=1&query=%E6%9D%BE%E5%B3%B6%E3%81%95%E3%81%8B%E3%81%AA%E5%B8%82%E5%A0%B4" target="_blank" rel="noopener noreferrer" class="food-map-link">地圖 ↗</a></li>
+              <li><strong>炭烤厚切牛舌：</strong>善治郎、利久或司，祭典期間建議 17:00 前先去抽號碼牌。<a href="https://www.google.com/maps/search/?api=1&amp;query=%E3%81%9F%E3%82%93%E3%82%84%E5%96%84%E6%B2%BB%E9%83%8E+%E4%BB%99%E5%8F%B0%E9%A7%85%E5%89%8D" target="_blank" rel="noopener noreferrer" class="food-map-link">地圖 ↗</a><a href="https://tohoku.letsgojp.com/archives/17952/" target="_blank" rel="noopener noreferrer" class="food-blog-link">樂吃購指南 ↗</a></li>
+              <li><strong>毛豆奶昔（ずんだシェイク）：</strong>仙台站「ずんだ茶寮」必喝，清爽帶毛豆香氣。<a href="https://www.google.com/maps/search/?api=1&amp;query=%E3%81%9A%E3%82%93%E3%81%A0%E8%8C%B6%E5%AF%AE+%E4%BB%99%E5%8F%B0%E9%A7%85" target="_blank" rel="noopener noreferrer" class="food-map-link">地圖 ↗</a></li>
+              <li><strong>松島現烤牡蠣：</strong>松島魚市場與五大堂周邊現烤海味，配冰飲超滿足。<a href="https://www.google.com/maps/search/?api=1&amp;query=%E6%9D%BE%E5%B3%B6%E3%81%95%E3%81%8B%E3%81%AA%E5%B8%82%E5%A0%B4" target="_blank" rel="noopener noreferrer" class="food-map-link">地圖 ↗</a></li>
             </ul>
           </div>
           <div class="tag-row"><span class="tag">D6–D9 仙台基地</span></div>
@@ -1077,7 +1964,7 @@
         <div style="display: flex; flex-wrap: wrap; justify-content: space-between; align-items: flex-start; gap: 10px; margin-bottom: 12px;">
           <div>
             <h3 style="margin: 0; font-size: 17px;">候選商務飯店歷史房價趨勢圖（TWD / 晚）</h3>
-            <div id="hotel-history-sync-meta" style="font-size: 12px; color: var(--muted); margin-top: 2px;">資料來源：Google 試算表「房價歷史紀錄」每日累積（雙人房每晚含稅｜點擊下方圖例可開關各飯店曲線）</div>
+            <div id="hotel-history-sync-meta" style="font-size: 12px; color: var(--muted); margin-top: 2px;">資料來源：Google 試算表「房價歷史紀錄」已同步（12/16–12/17，共 2 筆｜雙人房每晚含稅，點擊圖例可開關）</div>
           </div>
           <div class="filter-row" id="hotel-history-controls">
             <button type="button" class="filter-btn active" data-hotel-history="sendai">仙台 (8/6–9)</button>
@@ -1088,10 +1975,10 @@
           </div>
         </div>
         <div style="position: relative; height: 270px;">
-          <canvas id="hotel-history-chart"></canvas>
+          <canvas id="hotel-history-chart" width="837" height="270" style="display: block; box-sizing: border-box; height: 270px; width: 837px;"></canvas>
         </div>
         <div style="display: flex; flex-wrap: wrap; gap: 10px 20px; margin-top: 12px; padding-top: 12px; border-top: 1px solid var(--line); font-size: 12px; color: var(--muted);">
-          <span><strong style="color: var(--ink);">2026-12-16 已開賣（仙台 8/6–8/9）：</strong>相鐵 Fresa Inn NT$3,755｜京阪仙台 NT$3,855｜Hotel Vista NT$4,232｜Richmond Premier NT$6,173</span>
+          <span><strong style="color: var(--ink);">2026-12-17 已開賣（仙台 8/6–8/9）：</strong>相鐵 Fresa Inn NT$3,753｜京阪仙台 NT$3,852｜Hotel Vista NT$4,229｜Richmond Premier NT$6,170</span>
           <span><strong style="color: var(--ink);">待開賣追蹤中：</strong>青森 4 間（8/2–8/5）、秋田 4 間（8/5–8/6）及仙台其餘 2 間，每日上午 9:00 自動巡檢開賣即入圖</span>
         </div>
         <div style="margin-top: 16px; padding-top: 16px; border-top: 1px dashed var(--line);">
@@ -1099,9 +1986,7 @@
             <span style="font-size: 13px; font-weight: 600;">車站周邊飯店分佈：<span id="hotel-map-label" style="color: var(--green);">仙台站周邊商務飯店</span></span>
             <span style="font-size: 11px; color: var(--muted);">切換上方城市按鈕可同步檢視該城市車站周邊飯店</span>
           </div>
-          <iframe id="hotel-map-iframe" class="map-embed-frame" loading="lazy" referrerpolicy="no-referrer-when-downgrade"
-                  title="住宿基地車站周邊飯店地圖"
-                  src="https://maps.google.com/maps?q=%E4%BB%99%E5%8F%B0%E9%A7%85+%E3%83%9B%E3%83%86%E3%83%AB&hl=zh-TW&z=15&output=embed"></iframe>
+          <iframe id="hotel-map-iframe" class="map-embed-frame" loading="lazy" referrerpolicy="no-referrer-when-downgrade" title="住宿基地車站周邊飯店地圖" src="https://maps.google.com/maps?q=%E4%BB%99%E5%8F%B0%E9%A7%85+%E3%83%9B%E3%83%86%E3%83%AB&amp;hl=zh-TW&amp;z=15&amp;output=embed"></iframe>
         </div>
       </div>
     </section>
@@ -1118,11 +2003,11 @@
           <div class="budget-total">
             <div>
               <div style="font-size: 12px; color: var(--muted);">單人預估總額</div>
-              <div id="budget-single" class="budget-num dm">NT$0</div>
+              <div id="budget-single" class="budget-num dm">NT$82,182</div>
             </div>
             <div style="text-align: right;">
               <div style="font-size: 12px; color: var(--muted);">兩人合計</div>
-              <div id="budget-double" class="dm" style="font-size: 18px; font-weight: 700; color: var(--orange);">NT$0</div>
+              <div id="budget-double" class="dm" style="font-size: 18px; font-weight: 700; color: var(--orange);">NT$164,364</div>
             </div>
           </div>
 
@@ -1132,29 +2017,54 @@
                 <label for="s-flight">單人來回機票（含稅與行李）</label>
                 <span id="v-flight" class="dm">NT$14,000</span>
               </div>
-              <input id="s-flight" type="range" min="9500" max="22000" step="500" value="14000" />
+              <input id="s-flight" type="range" min="9500" max="22000" step="500" value="14000">
             </div>
             <div>
               <div class="slider-head">
                 <label for="s-hotel">9 晚市區商務飯店總價（雙人房總額）</label>
                 <span id="v-hotel" class="dm">NT$60,000</span>
               </div>
-              <input id="s-hotel" type="range" min="40000" max="80000" step="2000" value="60000" />
+              <input id="s-hotel" type="range" min="40000" max="80000" step="2000" value="60000">
             </div>
             <div>
               <div class="slider-head">
                 <label for="s-food">單人每日餐飲與雜支</label>
                 <span id="v-food" class="dm">NT$2,500 / 天</span>
               </div>
-              <input id="s-food" type="range" min="1500" max="3500" step="100" value="2500" />
+              <input id="s-food" type="range" min="1500" max="3500" step="100" value="2500">
             </div>
             <label style="display: flex; align-items: center; justify-content: space-between; font-size: 13px; cursor: pointer;">
               <span>加購睡魔＋竿燈付費觀覽席（¥8,500）</span>
-              <input id="t-seats" type="checkbox" checked style="accent-color: var(--green); width: 16px; height: 16px;" />
+              <input id="t-seats" type="checkbox" checked="" style="accent-color: var(--green); width: 16px; height: 16px;">
             </label>
           </div>
 
-          <div id="budget-bars"></div>
+          <div id="budget-bars">
+          <div class="bar-row">
+            <div class="bar-head"><span>9 晚住宿（兩人平分）</span><span class="dm">NT$30,000 (37%)</span></div>
+            <div class="bar-track"><div class="bar-fill " style="width: 37%;"></div></div>
+          </div>
+        
+          <div class="bar-row">
+            <div class="bar-head"><span>餐飲與日常雜支（10天）</span><span class="dm">NT$25,000 (30%)</span></div>
+            <div class="bar-track"><div class="bar-fill " style="width: 30%;"></div></div>
+          </div>
+        
+          <div class="bar-row">
+            <div class="bar-head"><span>來回機票</span><span class="dm">NT$14,000 (17%)</span></div>
+            <div class="bar-track"><div class="bar-fill orange" style="width: 17%;"></div></div>
+          </div>
+        
+          <div class="bar-row">
+            <div class="bar-head"><span>JR EAST PASS 10日券＋市區交通</span><span class="dm">NT$10,525 (13%)</span></div>
+            <div class="bar-track"><div class="bar-fill " style="width: 13%;"></div></div>
+          </div>
+        
+          <div class="bar-row">
+            <div class="bar-head"><span>門票與祭典付費席</span><span class="dm">NT$2,657 (3%)</span></div>
+            <div class="bar-track"><div class="bar-fill orange" style="width: 3%;"></div></div>
+          </div>
+        </div>
         </div>
 
         <!-- Checklist -->
@@ -1163,19 +2073,74 @@
             <div>
               <div class="section-kicker dm">BEFORE YOU GO</div>
               <h2 class="section-title" style="margin-bottom: 4px;">出發前搶票清單</h2>
-              <div id="check-count" style="font-size: 13px; color: var(--muted);">已完成 0 / 7 項（進度自動儲存）</div>
+              <div id="check-count" style="font-size: 13px; color: var(--muted);">已完成 1 / 7 項（進度自動儲存）</div>
             </div>
             <div class="ring-wrap">
               <svg viewBox="0 0 64 64" width="64" height="64">
-                <circle cx="32" cy="32" r="26" fill="none" stroke="#dedfd5" stroke-width="5" />
-                <circle id="ring-progress" cx="32" cy="32" r="26" fill="none" stroke="#2f5c48" stroke-width="5" stroke-linecap="round"
-                        stroke-dasharray="163.36" stroke-dashoffset="163.36" transform="rotate(-90 32 32)" />
+                <circle cx="32" cy="32" r="26" fill="none" stroke="#dedfd5" stroke-width="5"></circle>
+                <circle id="ring-progress" cx="32" cy="32" r="26" fill="none" stroke="#2f5c48" stroke-width="5" stroke-linecap="round" stroke-dasharray="163.36" stroke-dashoffset="140.48960000000002" transform="rotate(-90 32 32)"></circle>
               </svg>
-              <div id="ring-pct" class="ring-text dm">0%</div>
+              <div id="ring-pct" class="ring-text dm">14%</div>
             </div>
           </div>
 
-          <div class="check-list" id="checklist-box"></div>
+          <div class="check-list" id="checklist-box">
+          <label class="check-item done">
+            <input type="checkbox" data-cid="c1" checked="">
+            <div>
+              <div class="check-title">鎖定並訂購 2027/8/1–10 台中／桃園↔成田來回機票</div>
+              <div class="check-when">建議時程：2026年12月–2027年1月</div>
+            </div>
+          </label>
+        
+          <label class="check-item ">
+            <input type="checkbox" data-cid="c2">
+            <div>
+              <div class="check-title">先訂「可免費取消」的青森(8/2-4)、秋田(8/5)、仙台(8/6-8)商務飯店</div>
+              <div class="check-when">建議時程：開放訂房即搶</div>
+            </div>
+          </label>
+        
+          <label class="check-item ">
+            <input type="checkbox" data-cid="c3">
+            <div>
+              <div class="check-title">預訂 D1 與 D9 晚間住宿（依航班決定東京或仙台）</div>
+              <div class="check-when">建議時程：確定航班後立即訂</div>
+            </div>
+          </label>
+        
+          <label class="check-item ">
+            <input type="checkbox" data-cid="c4">
+            <div>
+              <div class="check-title">搶購秋田竿燈祭付費觀覽席（參考 2026 年 5/14 開賣）</div>
+              <div class="check-when">建議時程：2027年4月底–5月中旬</div>
+            </div>
+          </label>
+        
+          <label class="check-item ">
+            <input type="checkbox" data-cid="c5">
+            <div>
+              <div class="check-title">登記並購買青森睡魔祭 8/4 全員出動夜付費席</div>
+              <div class="check-when">建議時程：2027年5月底–6月下旬</div>
+            </div>
+          </label>
+        
+          <label class="check-item ">
+            <input type="checkbox" data-cid="c6">
+            <div>
+              <div class="check-title">線上購買 JR EAST PASS 10 日券（¥50,000/人）</div>
+              <div class="check-when">建議時程：2027年6月</div>
+            </div>
+          </label>
+        
+          <label class="check-item ">
+            <input type="checkbox" data-cid="c7">
+            <div>
+              <div class="check-title">預約東北／秋田新幹線指定席（乘車前 1 個月日本時間 10:00）</div>
+              <div class="check-when">建議時程：2027年7月1日起</div>
+            </div>
+          </label>
+        </div>
         </div>
       </div>
 
@@ -1187,7 +2152,10 @@
 
     <footer class="site-footer dm">
       <span>TOHOKU GOGO · 2027 東北三大祭旅行計畫 · MADE FOR THE JOURNEY</span>
-      <a href="#top" style="color: var(--ink); font-weight: 500;">回到頂端 ↑</a>
+      <div style="display: flex; align-items: center; gap: 14px;">
+        <button type="button" id="copy-source-btn" class="filter-btn" style="color: var(--ink); font-weight: 500;">複製原始碼</button>
+        <a href="#top" style="color: var(--ink); font-weight: 500;">回到頂端 ↑</a>
+      </div>
     </footer>
   </main>
 
@@ -1201,7 +2169,7 @@
         evening: '早午班機轉 N\'EX＋東北新幹線直達仙台；若搭虎航台中晚班機（19:55抵）則宿東京或上野。',
         stay: '仙台站或東京／上野站商務飯店',
         transit: 'N\'EX ＋ 東北新幹線',
-        note: '排除溫泉旅館',
+        note: '市區車站周邊住宿',
         map: 'https://www.google.com/maps/dir/Narita+International+Airport/Sendai+Station',
         mapPins: [{ name: '成田機場', q: 'Narita International Airport' }, { name: '仙台站', q: '仙台駅' }, { name: '東京上野站', q: '上野駅' }]
       },
@@ -1242,16 +2210,16 @@
         mapPins: [{ name: '古川市場', q: '青森魚菜センター 古川市場' }, { name: '弘前城', q: '弘前城' }, { name: '青森睡魔祭會場', q: '青い森公園 青森' }]
       },
       {
-        day: 5, short: '角館・秋田竿燈', date: '2027/08/05 (四)', region: '秋田・角館', kanji: '秋',
-        title: '陸奧小京都角館，夜賞秋田竿燈祭',
-        morning: '搭新幹線南下盛岡，轉秋田新幹線前往角館。',
-        afternoon: '漫步角館武家屋敷通與午餐，隨後搭車前往秋田市。',
+        day: 5, short: '盛岡冷麵・竿燈', date: '2027/08/05 (四)', region: '岩手盛岡・秋田', kanji: '秋',
+        title: '盛岡冷麵午餐、角館小京都與秋田竿燈祭',
+        morning: '搭東北新幹線南下盛岡站，順道在站前品嚐「盛岡冷麵」（ぴょんぴょん舎或盛樓閣）。',
+        afternoon: '轉乘秋田新幹線前往角館漫步武家屋敷通，隨後搭車進駐秋田市。',
         evening: '18:50–20:50 秋田竿燈祭夜間演技，20:35 可進場近距離接觸竿燈。',
         stay: '秋田站周邊商務飯店',
         transit: '東北／秋田新幹線 (D5/10)',
         note: '18:15 交管前先用晚餐',
         map: 'https://www.google.com/maps/dir/Aomori+Station/Kakunodate+Station/Akita+Station',
-        mapPins: [{ name: '角館武家屋敷', q: '角館武家屋敷通り' }, { name: '秋田竿燈祭會場', q: '竿燈大通り 秋田' }, { name: '秋田站', q: '秋田駅' }]
+        mapPins: [{ name: '盛岡冷麵（ぴょんぴょん舎）', q: 'ぴょんぴょん舎 盛岡駅前店' }, { name: '角館武家屋敷', q: '角館武家屋敷通り' }, { name: '秋田竿燈祭會場', q: '竿燈大通り 秋田' }, { name: '秋田站', q: '秋田駅' }]
       },
       {
         day: 6, short: '妙技・仙台七夕', date: '2027/08/06 (五)', region: '秋田・宮城仙台', kanji: '仙',
@@ -1316,15 +2284,16 @@
     ];
 
     const FLIGHTS = [
-      { airport: 'RMQ', label: '台中 RMQ', airline: '台灣虎航 IT 790', type: 'LCC', time: '15:30–19:55', price: 9509, bag: '不含託運行李', note: '目前最低價；加 20kg 約 NT$11,500–12,000' },
-      { airport: 'TPE', label: '桃園 TPE', airline: '泰國獅子航空 SL 394', type: 'LCC', time: '12:10–16:20', price: 10830, bag: '不含託運行李', note: '桃園出發最低價' },
-      { airport: 'TPE', label: '桃園 TPE', airline: '台灣虎航 IT 200', type: 'LCC', time: '06:35–11:00', price: 12009, bag: '不含託運行李', note: '早去時段佳，D1 可直衝仙台' },
-      { airport: 'TPE', label: '桃園 TPE', airline: '樂桃航空 MM 626', type: 'LCC', time: '10:50–15:20', price: 13433, bag: '不含託運行李', note: '另有紅眼班機 MM 620' },
-      { airport: 'TPE', label: '桃園 TPE', airline: '中華航空 CI 108', type: 'FSC', time: '14:35–19:00', price: 15200, bag: '含行李與餐飲', note: '傳統航空最低價' },
-      { airport: 'TPE', label: '桃園 TPE', airline: '國泰航空 CX 450', type: 'FSC', time: '13:00–17:15', price: 15890, bag: '含行李與餐飲', note: '午去時段' },
-      { airport: 'TPE', label: '桃園 TPE', airline: '星宇航空 JX 804', type: 'FSC', time: '15:00–19:25', price: 16104, bag: '含行李與餐飲', note: 'JX 802 (10:40) 為 NT$16,583' },
-      { airport: 'TPE', label: '桃園 TPE', airline: '長榮航空 BR 196', type: 'FSC', time: '15:20–19:40', price: 16217, bag: '含行李與餐飲', note: '另有 BR 184/198' },
-      { airport: 'TPE', label: '桃園 TPE', airline: '日本航空 JL 802', type: 'FSC', time: '10:00–14:30', price: 19468, bag: '含行李與餐飲', note: '日籍傳統航空早午去（波音 787）' }
+      { airport: 'RMQ', label: '台中 RMQ', airline: '台灣虎航 IT 790', type: 'LCC', time: '15:30–19:55', returnTime: 'IT 791 11:50–14:30', price: 10009, bag: '不含託運行李', note: '目前最低價；台中直飛唯一選擇' },
+      { airport: 'TPE', label: '桃園 TPE', airline: '泰國獅子航空 SL 394', type: 'LCC', time: '12:10–16:20', returnTime: 'SL 395 17:20–20:25', price: 10840, bag: '不含託運行李', note: '桃園出發最低價' },
+      { airport: 'TPE', label: '桃園 TPE', airline: '台灣虎航 IT 200', type: 'LCC', time: '06:35–11:00', returnTime: 'IT 701 20:45–23:25', price: 12009, bag: '不含託運行李', note: '早去晚回，D1 可直衝仙台' },
+      { airport: 'TPE', label: '桃園 TPE', airline: '樂桃航空 MM 626', type: 'LCC', time: '10:50–15:20', returnTime: 'MM 623 16:55–19:40', price: 13398, bag: '不含託運行李', note: '另有紅眼 MM 627 22:15–01:00+1' },
+      { airport: 'TPE', label: '桃園 TPE', airline: '中華航空 CI 108', type: 'FSC', time: '14:35–19:00', returnTime: 'CI 101 14:30–17:15', price: 15204, bag: '含行李與餐飲', note: '傳統航空最低價（另有 CI 107）' },
+      { airport: 'TPE', label: '桃園 TPE', airline: '國泰航空 CX 450', type: 'FSC', time: '13:00–17:15', returnTime: 'CX 451 15:45–18:25', price: 15892, bag: '含行李與餐飲', note: '午去午回' },
+      { airport: 'TPE', label: '桃園 TPE', airline: '星宇航空 JX 804', type: 'FSC', time: '15:00–19:25', returnTime: 'JX 805 20:40–23:20', price: 16107, bag: '含行李與餐飲', note: '另有 JX 801 14:10–16:50' },
+      { airport: 'TPE', label: '桃園 TPE', airline: '長榮航空 BR 196', type: 'FSC', time: '15:20–19:40', returnTime: 'BR 197 14:25–17:05', price: 16220, bag: '含行李與餐飲', note: '另有 BR 195 20:40–23:20' },
+      { airport: 'TPE', label: '桃園 TPE', airline: '酷航 TR 866', type: 'LCC', time: '06:45–11:15', returnTime: 'TR 867 12:30–15:10', price: 16862, bag: '不含託運行李', note: '另有 TR 875 21:15–23:55' },
+      { airport: 'TPE', label: '桃園 TPE', airline: '日本航空 JL 802', type: 'FSC', time: '10:00–14:30', returnTime: 'JL 809 18:05–20:45', price: 19476, bag: '含行李與餐飲', note: '日籍傳統航空（波音 787）' }
     ];
 
     const CHECKLIST = [
@@ -1444,6 +2413,7 @@
           <td>${f.label}</td>
           <td style="font-weight: 600;">${f.airline}</td>
           <td class="dm">${f.time}</td>
+          <td class="dm" style="color: var(--ink);">${f.returnTime || '—'}</td>
           <td class="price-cell dm">NT$${f.price.toLocaleString()}</td>
           <td>${f.bag}</td>
           <td style="color: var(--muted); font-size: 12px;">${f.note}</td>
@@ -1603,25 +2573,44 @@
           if (m) dateNote = m[1];
         }
 
+        const hdr = rows[headerIdx].map(h => h.trim());
+        const iAir = hdr.findIndex(h => h.includes('出發機場'));
+        const iName = hdr.findIndex(h => h.includes('航空公司'));
+        const iCode = hdr.findIndex(h => h.includes('航班代號'));
+        const iOut = hdr.findIndex(h => h.includes('去程時間'));
+        const iRet = hdr.findIndex(h => h.includes('回程'));
+        const iPrice = hdr.findIndex(h => h.includes('票價'));
+        const iBag = hdr.findIndex(h => h.includes('行李'));
+        const iNote = hdr.findIndex(h => h.includes('備註'));
+
         const parsed = [];
         for (let i = headerIdx + 1; i < rows.length; i++) {
           const r = rows[i];
-          if (!r[0] || !r[1] || !r[4]) continue;
-          const priceNum = parseInt(String(r[4]).replace(/[^0-9]/g, ''), 10);
+          const cAir = iAir !== -1 ? r[iAir] : r[0];
+          const cName = iName !== -1 ? r[iName] : r[1];
+          const cCode = iCode !== -1 ? r[iCode] : r[2];
+          const cOut = iOut !== -1 ? r[iOut] : r[3];
+          const cRet = iRet !== -1 ? r[iRet] : '';
+          const cPrice = iPrice !== -1 ? r[iPrice] : r[4];
+          const cBag = iBag !== -1 ? r[iBag] : r[5];
+          const cNote = iNote !== -1 ? r[iNote] : r[6];
+          if (!cAir || !cName || !cPrice) continue;
+          const priceNum = parseInt(String(cPrice).replace(/[^0-9]/g, ''), 10);
           if (!Number.isFinite(priceNum) || priceNum <= 0) continue;
-          const isRMQ = r[0].includes('RMQ') || r[0].includes('台中');
-          const airlineFull = [r[1], r[2]].filter(Boolean).join(' ').trim();
-          const bagText = r[5] || '';
+          const isRMQ = cAir.includes('RMQ') || cAir.includes('台中');
+          const airlineFull = [cName, cCode].filter(Boolean).join(' ').trim();
+          const bagText = cBag || '';
           const isLCC = bagText.includes('不含') || /虎航|獅子|樂桃|捷星|酷航/.test(airlineFull);
           parsed.push({
             airport: isRMQ ? 'RMQ' : 'TPE',
-            label: r[0],
+            label: cAir,
             airline: airlineFull,
             type: isLCC ? 'LCC' : 'FSC',
-            time: r[3] || '',
+            time: cOut || '',
+            returnTime: cRet || '',
             price: priceNum,
             bag: bagText,
-            note: r[6] || ''
+            note: cNote || ''
           });
         }
 
@@ -1655,18 +2644,18 @@
       }
     }
 
-    let TREND_LABELS = ['10/17', '11/01', '11/05', '11/10', '11/18', '11/25', '12/01', '12/05', '12/10', '12/12', '12/16'];
+    let TREND_LABELS = ['10/17', '11/01', '11/05', '11/10', '11/18', '11/25', '12/01', '12/05', '12/10', '12/12', '12/16', '12/17'];
     const TREND_SERIES = [
-      { key: '桃園 最低價', label: '桃園 TPE 最低價', borderColor: '#2f5c48', borderWidth: 2.5, hidden: false, data: [10488, 10488, 9510, 11010, 12010, 10791, 10839, 10826, 10841, 10840, 10830] },
-      { key: '台中 虎航 IT 790', label: '台中 虎航 IT 790', borderColor: '#1d2925', borderDash: [5, 4], borderWidth: 2, hidden: false, data: [null, null, null, null, null, null, null, null, null, 19084, 9509] },
-      { key: '桃園 泰獅航 SL 394', label: '桃園 泰獅航 SL 394', borderColor: '#5b8a72', borderWidth: 1.8, hidden: true, data: [null, null, null, null, null, null, 10839, 10826, 10841, 10840, 10830] },
-      { key: '桃園 虎航 IT 200', label: '桃園 虎航 IT 200', borderColor: '#d99b26', borderWidth: 1.8, hidden: true, data: [10488, 10488, 9510, 11010, 12010, 12010, 12010, 12009, 12009, 12009, 12009] },
-      { key: '桃園 樂桃 MM 626', label: '桃園 樂桃 MM 626', borderColor: '#c76d8d', borderWidth: 1.8, hidden: true, data: [null, null, null, null, null, null, null, null, null, null, 13433] },
-      { key: '桃園 華航 CI 108', label: '桃園 華航 CI 108', borderColor: '#4c6d9e', borderWidth: 1.8, hidden: true, data: [16327, 16386, 16394, 16582, 16589, 16591, 16605, 16589, 16099, 15199, 15200] },
-      { key: '桃園 國泰 CX 450', label: '桃園 國泰 CX 450', borderColor: '#2b7a78', borderWidth: 1.8, hidden: true, data: [13851, 14457, 14467, 14485, 14497, 15767, 15779, 15764, 15467, 15870, 15890] },
-      { key: '桃園 星宇 JX 804', label: '桃園 星宇 JX 804', borderColor: '#8d6e63', borderWidth: 1.8, hidden: true, data: [17177, 17202, 17210, 16581, 16589, 16591, 16604, 16589, 16098, 16102, 16104] },
-      { key: '桃園 長榮 BR 196', label: '桃園 長榮 BR 196', borderColor: '#3f7d20', borderWidth: 1.8, hidden: true, data: [17895, 17954, 17962, 18149, 18157, 16704, 16717, 16702, 16211, 16215, 16217] },
-      { key: '桃園 日航 JL 802', label: '桃園 日航 JL 802', borderColor: '#e4774f', borderWidth: 2.5, hidden: false, data: [15923, 16002, 16796, 16859, 16859, 15973, 20217, 20201, 20205, 19465, 19468] }
+      { key: '桃園 最低價', label: '桃園 TPE 最低價', borderColor: '#2f5c48', borderWidth: 2.5, hidden: false, data: [10488, 10488, 9510, 11010, 12010, 10791, 10839, 10826, 10841, 10840, 10830, 10840] },
+      { key: '台中 虎航 IT 790', label: '台中 虎航 IT 790', borderColor: '#1d2925', borderDash: [5, 4], borderWidth: 2, hidden: false, data: [null, null, null, null, null, null, null, null, null, 19084, 9509, 10009] },
+      { key: '桃園 泰獅航 SL 394', label: '桃園 泰獅航 SL 394', borderColor: '#5b8a72', borderWidth: 1.8, hidden: true, data: [null, null, null, null, null, null, 10839, 10826, 10841, 10840, 10830, 10840] },
+      { key: '桃園 虎航 IT 200', label: '桃園 虎航 IT 200', borderColor: '#d99b26', borderWidth: 1.8, hidden: true, data: [10488, 10488, 9510, 11010, 12010, 12010, 12010, 12009, 12009, 12009, 12009, 12009] },
+      { key: '桃園 樂桃 MM 626', label: '桃園 樂桃 MM 626', borderColor: '#c76d8d', borderWidth: 1.8, hidden: true, data: [null, null, null, null, null, null, null, null, null, null, 13433, 13398] },
+      { key: '桃園 華航 CI 108', label: '桃園 華航 CI 108', borderColor: '#4c6d9e', borderWidth: 1.8, hidden: true, data: [16327, 16386, 16394, 16582, 16589, 16591, 16605, 16589, 16099, 15199, 15200, 15204] },
+      { key: '桃園 國泰 CX 450', label: '桃園 國泰 CX 450', borderColor: '#2b7a78', borderWidth: 1.8, hidden: true, data: [13851, 14457, 14467, 14485, 14497, 15767, 15779, 15764, 15467, 15870, 15890, 15892] },
+      { key: '桃園 星宇 JX 804', label: '桃園 星宇 JX 804', borderColor: '#8d6e63', borderWidth: 1.8, hidden: true, data: [17177, 17202, 17210, 16581, 16589, 16591, 16604, 16589, 16098, 16102, 16104, 16107] },
+      { key: '桃園 長榮 BR 196', label: '桃園 長榮 BR 196', borderColor: '#3f7d20', borderWidth: 1.8, hidden: true, data: [17895, 17954, 17962, 18149, 18157, 16704, 16717, 16702, 16211, 16215, 16217, 16220] },
+      { key: '桃園 日航 JL 802', label: '桃園 日航 JL 802', borderColor: '#e4774f', borderWidth: 2.5, hidden: false, data: [15923, 16002, 16796, 16859, 16859, 15973, 20217, 20201, 20205, 19465, 19468, 19476] }
     ];
     let flightTrendChart = null;
 
@@ -1803,22 +2792,22 @@
     });
 
     const HOTEL_HISTORY_CSV_URL = 'https://docs.google.com/spreadsheets/d/e/2PACX-1vQzMuZ5Cenz8PLlnZY15Km9GGO7qe2ZpckihERuQktrK6oxhvsaGJl8uMwfQ1arWI42VXByLKpQennE/pub?gid=1751536629&single=true&output=csv';
-    let HOTEL_HISTORY_LABELS = ['12/16'];
+    let HOTEL_HISTORY_LABELS = ['12/16', '12/17'];
     const HOTEL_HISTORY_SERIES = [
-      { key: '仙台 相鐵 Fresa Inn (8/6-8/9)', city: 'sendai', label: '仙台 相鐵 Fresa Inn', borderColor: '#2f5c48', borderWidth: 2.5, hidden: false, data: [3755] },
-      { key: '仙台 京阪仙台飯店 (8/6-8/9)', city: 'sendai', label: '仙台 京阪仙台飯店', borderColor: '#3f7d20', borderWidth: 2.3, hidden: false, data: [3855] },
-      { key: '仙台 Hotel Vista (8/6-8/9)', city: 'sendai', label: '仙台 Hotel Vista', borderColor: '#2b7a78', borderWidth: 2.2, hidden: false, data: [4232] },
-      { key: '仙台 Richmond Premier (8/6-8/9)', city: 'sendai', label: '仙台 Richmond Premier', borderColor: '#e4774f', borderWidth: 2.5, hidden: false, data: [6173] },
-      { key: '仙台 大和魯內西口 (8/6-8/9)', city: 'sendai', label: '仙台 大和魯內西口', borderColor: '#8d6e63', borderWidth: 1.8, hidden: false, data: [null] },
-      { key: '仙台 大都會東館 (8/6-8/9)', city: 'sendai', label: '仙台 大都會東館', borderColor: '#c85a32', borderWidth: 1.8, hidden: false, data: [null] },
-      { key: '青森 大和魯內 (8/2-8/5)', city: 'aomori', label: '青森 大和魯內', borderColor: '#4c6d9e', borderWidth: 2.0, hidden: true, data: [null] },
-      { key: '青森 MYSTAYS 青森站前 (8/2-8/5)', city: 'aomori', label: '青森 MYSTAYS', borderColor: '#5c85d6', borderWidth: 2.0, hidden: true, data: [null] },
-      { key: '青森 JAL City (8/2-8/5)', city: 'aomori', label: '青森 JAL City', borderColor: '#c76d8d', borderWidth: 1.8, hidden: true, data: [null] },
-      { key: '青森 Richmond (8/2-8/5)', city: 'aomori', label: '青森 Richmond', borderColor: '#7a5195', borderWidth: 1.8, hidden: true, data: [null] },
-      { key: '秋田 大都會 (8/5-8/6)', city: 'akita', label: '秋田 大都會', borderColor: '#d99b26', borderWidth: 2.0, hidden: true, data: [null] },
-      { key: '秋田 Richmond 站前 (8/5-8/6)', city: 'akita', label: '秋田 Richmond 站前', borderColor: '#b5651d', borderWidth: 1.8, hidden: true, data: [null] },
-      { key: '秋田 大和魯內站前 (8/5-8/6)', city: 'akita', label: '秋田 大和魯內站前', borderColor: '#6b5b95', borderWidth: 1.8, hidden: true, data: [null] },
-      { key: '秋田 東橫INN 站東口 (8/5-8/6)', city: 'akita', label: '秋田 東橫INN 站東口', borderColor: '#4f77aa', borderWidth: 1.8, hidden: true, data: [null] }
+      { key: '仙台 相鐵 Fresa Inn (8/6-8/9)', city: 'sendai', label: '仙台 相鐵 Fresa Inn', borderColor: '#2f5c48', borderWidth: 2.5, hidden: false, data: [3755, 3753] },
+      { key: '仙台 京阪仙台飯店 (8/6-8/9)', city: 'sendai', label: '仙台 京阪仙台飯店', borderColor: '#3f7d20', borderWidth: 2.3, hidden: false, data: [3855, 3852] },
+      { key: '仙台 Hotel Vista (8/6-8/9)', city: 'sendai', label: '仙台 Hotel Vista', borderColor: '#2b7a78', borderWidth: 2.2, hidden: false, data: [4232, 4229] },
+      { key: '仙台 Richmond Premier (8/6-8/9)', city: 'sendai', label: '仙台 Richmond Premier', borderColor: '#e4774f', borderWidth: 2.5, hidden: false, data: [6173, 6170] },
+      { key: '仙台 大和魯內西口 (8/6-8/9)', city: 'sendai', label: '仙台 大和魯內西口', borderColor: '#8d6e63', borderWidth: 1.8, hidden: false, data: [null, null] },
+      { key: '仙台 大都會東館 (8/6-8/9)', city: 'sendai', label: '仙台 大都會東館', borderColor: '#c85a32', borderWidth: 1.8, hidden: false, data: [null, null] },
+      { key: '青森 大和魯內 (8/2-8/5)', city: 'aomori', label: '青森 大和魯內', borderColor: '#4c6d9e', borderWidth: 2.0, hidden: true, data: [null, null] },
+      { key: '青森 MYSTAYS 青森站前 (8/2-8/5)', city: 'aomori', label: '青森 MYSTAYS', borderColor: '#5c85d6', borderWidth: 2.0, hidden: true, data: [null, null] },
+      { key: '青森 JAL City (8/2-8/5)', city: 'aomori', label: '青森 JAL City', borderColor: '#c76d8d', borderWidth: 1.8, hidden: true, data: [null, null] },
+      { key: '青森 Richmond (8/2-8/5)', city: 'aomori', label: '青森 Richmond', borderColor: '#7a5195', borderWidth: 1.8, hidden: true, data: [null, null] },
+      { key: '秋田 大都會 (8/5-8/6)', city: 'akita', label: '秋田 大都會', borderColor: '#d99b26', borderWidth: 2.0, hidden: true, data: [null, null] },
+      { key: '秋田 Richmond 站前 (8/5-8/6)', city: 'akita', label: '秋田 Richmond 站前', borderColor: '#b5651d', borderWidth: 1.8, hidden: true, data: [null, null] },
+      { key: '秋田 大和魯內站前 (8/5-8/6)', city: 'akita', label: '秋田 大和魯內站前', borderColor: '#6b5b95', borderWidth: 1.8, hidden: true, data: [null, null] },
+      { key: '秋田 東橫INN 站東口 (8/5-8/6)', city: 'akita', label: '秋田 東橫INN 站東口', borderColor: '#4f77aa', borderWidth: 1.8, hidden: true, data: [null, null] }
     ];
     let hotelHistoryChart = null;
 
@@ -1949,6 +2938,39 @@
     syncFlightHistoryFromSheet();
     updateBudget();
     renderChecklist();
+
+    const copySourceBtn = document.getElementById('copy-source-btn');
+    if (copySourceBtn) {
+      copySourceBtn.addEventListener('click', async () => {
+        const origLabel = copySourceBtn.textContent;
+        let source = '';
+        try {
+          if (location.protocol === 'http:' || location.protocol === 'https:') {
+            const res = await fetch(location.href, { cache: 'no-store' });
+            if (res.ok) source = await res.text();
+          }
+        } catch (e) {}
+        if (!source) {
+          source = '<!DOCTYPE html>\n' + document.documentElement.outerHTML;
+        }
+        let copied = false;
+        try {
+          await navigator.clipboard.writeText(source);
+          copied = true;
+        } catch (e) {
+          const ta = document.createElement('textarea');
+          ta.value = source;
+          ta.style.position = 'fixed';
+          ta.style.opacity = '0';
+          document.body.appendChild(ta);
+          ta.select();
+          try { copied = document.execCommand('copy'); } catch (err) {}
+          document.body.removeChild(ta);
+        }
+        copySourceBtn.textContent = copied ? '已複製原始碼 ✓' : '複製失敗，請手動下載';
+        setTimeout(() => { copySourceBtn.textContent = origLabel; }, 2500);
+      });
+    }
   </script>
-</body>
-</html>
+
+</body></html>

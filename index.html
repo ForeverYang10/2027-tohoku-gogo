@@ -772,6 +772,15 @@
       letter-spacing: 0.08em;
       font-variant-numeric: tabular-nums;
     }
+    .mobile-trip-meta {
+      display: none;
+      flex-direction: column;
+      align-items: center;
+      padding: 12px 0;
+      border-bottom: 1px solid var(--line);
+      font-family: "DM Sans", "Noto Sans TC", sans-serif;
+      line-height: 1.3;
+    }
 
     .nav-links {
       order: 3;
@@ -1526,7 +1535,8 @@
     @media (max-width: 640px) {
       .container { padding: 0 16px; }
       .header-inner { padding-top: max(12px, env(safe-area-inset-top)); padding-bottom: 8px; gap: 6px 10px; }
-      .header-trip-meta { order: 2; width: 100%; padding: 4px 0 2px; border-top: 1px solid var(--line); }
+      .header-trip-meta { display: none; }
+      .mobile-trip-meta { display: flex; }
       .header-cta { order: 1; }
       .hero { padding: 26px 0 22px; }
       .hero h1 { font-size: 28px; }
@@ -1607,7 +1617,7 @@
         <span class="htm-sub">
           <span>十日九夜</span>
           <span class="htm-dot" aria-hidden="true">·</span>
-          <span id="countdown-text" class="htm-countdown">還有 226 天</span>
+          <span id="countdown-text" class="htm-countdown js-countdown">還有 226 天</span>
         </span>
       </div>
       <nav class="nav-links" aria-label="導覽列">
@@ -1626,17 +1636,21 @@
   </header>
 
   <main class="container">
+    <div class="mobile-trip-meta" aria-label="旅程日期與倒數">
+      <span class="htm-dates">2027.08.01 — 08.10</span>
+      <span class="htm-sub">
+        <span>十日九夜</span>
+        <span class="htm-dot" aria-hidden="true">·</span>
+        <span class="htm-countdown js-countdown">還有 226 天</span>
+      </span>
+    </div>
     <!-- Hero -->
     <section class="hero">
       <div class="hero-grid">
         <div>
           <div class="eyebrow dm">東北地方 · TOHOKU, JAPAN · 2027.08.01 — 08.10</div>
           <h1>把夏夜的<span class="accent">三大祭</span>，寫進東北的十日行旅。</h1>
-          <p class="hero-desc">以青森睡魔、秋田竿燈、仙台七夕為座標，搭配 JR EAST PASS 10 日券逆時針順遊東北。不租車、不換過多飯店，把時間留給風景與祭典的鼓聲。</p>
-          <div class="hero-actions">
-            <a href="#itinerary" class="btn-primary">看看旅程安排 ↓</a>
-            <a href="#budget" class="btn-outline">試算兩人預算</a>
-          </div>
+          <p class="hero-desc">沿著鐵道，從青森睡魔、秋田竿燈走到仙台七夕。慢下來，把盛夏的十日留給湖風、晚霞與遠處的笛鼓聲。</p>
         </div>
 
         <div class="hero-art">
@@ -2236,7 +2250,7 @@
             </div>
           </div>
           <div style="position: relative; height: 260px;">
-            <canvas id="flight-trend-chart" height="260" style="display: block; box-sizing: border-box; height: 260px; width: 845px;" width="845"></canvas>
+            <canvas id="flight-trend-chart" width="845" height="260" style="display: block; box-sizing: border-box; height: 260px; width: 845px;"></canvas>
           </div>
         </div>
       </div>
@@ -2266,7 +2280,7 @@
           </div>
         </div>
         <div style="position: relative; height: 270px;">
-          <canvas id="hotel-history-chart" height="270" style="display: block; box-sizing: border-box; height: 270px; width: 837px;" width="837"></canvas>
+          <canvas id="hotel-history-chart" width="837" height="270" style="display: block; box-sizing: border-box; height: 270px; width: 837px;"></canvas>
         </div>
         <div style="display: flex; flex-wrap: wrap; gap: 10px 20px; margin-top: 12px; padding-top: 12px; border-top: 1px solid var(--line); font-size: 12px; color: var(--muted);">
           <span><strong style="color: var(--ink);">2026-12-17 已開賣（仙台 8/6–8/9）：</strong>相鐵 Fresa Inn NT$3,753｜京阪仙台 NT$3,852｜Hotel Vista NT$4,229｜Richmond Premier NT$6,170</span>
@@ -2604,7 +2618,7 @@
 
     function updateCountdown() {
       const diff = Math.max(0, Math.ceil((new Date('2027-08-01T00:00:00+08:00') - new Date()) / 86400000));
-      document.getElementById('countdown-text').textContent = `還有 ${diff} 天`;
+      document.querySelectorAll('.js-countdown').forEach(el => { el.textContent = `還有 ${diff} 天`; });
     }
 
     function renderDayTabs() {

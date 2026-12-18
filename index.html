@@ -3600,7 +3600,20 @@
       let activeId = null;
       let lockedId = null;
       let lockedScrollY = null;
+      let isProgrammaticScroll = false;
+      let unlockTimer = null;
       let ticking = false;
+
+      function clearProgrammaticLock() {
+        isProgrammaticScroll = false;
+        if (unlockTimer) { clearTimeout(unlockTimer); unlockTimer = null; }
+      }
+
+      function cancelAllLocks() {
+        clearProgrammaticLock();
+        lockedId = null;
+        lockedScrollY = null;
+      }
 
       function syncHeaderHeight() {
         const h = headerEl ? Math.ceil(headerEl.getBoundingClientRect().height) : 68;
@@ -3625,8 +3638,11 @@
         // Align section headings cleanly ~26px below sticky header; align panel cards ~18px below
         const offset = isPanel ? (headerH + 18) : (headerH - 18);
         const y = Math.max(0, Math.round(t.el.getBoundingClientRect().top + window.scrollY - offset));
+        clearProgrammaticLock();
         lockedId = t.id;
         lockedScrollY = y;
+        isProgrammaticScroll = true;
+        unlockTimer = setTimeout(clearProgrammaticLock, 1200);
         setActive(t.id);
         window.scrollTo({ top: y, behavior: 'smooth' });
         if (history.replaceState) history.replaceState(null, '', '#' + t.id);
@@ -3642,11 +3658,29 @@
         });
       });
 
+      // Immediately resume normal Scroll Spy when the user scrolls manually
+      window.addEventListener('wheel', cancelAllLocks, { passive: true });
+      window.addEventListener('touchmove', cancelAllLocks, { passive: true });
+      window.addEventListener('scrollend', () => {
+        if (isProgrammaticScroll) {
+          lockedScrollY = window.scrollY;
+          clearProgrammaticLock();
+        }
+      }, { passive: true });
+
       function onScroll() {
         if (ticking) return;
         ticking = true;
         requestAnimationFrame(() => {
           const headerH = syncHeaderHeight();
+          if (isProgrammaticScroll && lockedId !== null) {
+            if (Math.abs(window.scrollY - lockedScrollY) <= 4) {
+              clearProgrammaticLock();
+            }
+            setActive(lockedId);
+            ticking = false;
+            return;
+          }
           if (lockedId !== null && Math.abs(window.scrollY - lockedScrollY) <= 80) {
             setActive(lockedId);
             ticking = false;

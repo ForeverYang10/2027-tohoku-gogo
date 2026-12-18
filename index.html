@@ -1665,6 +1665,38 @@
       }
     }
 
+  
+    /* Day 1 / Day 10 departure-return airport switcher */
+    .hub-toggle {
+      display: inline-flex;
+      align-items: center;
+      gap: 4px;
+      padding: 4px;
+      background: var(--paper-soft);
+      border: 1px solid var(--line);
+      border-radius: 999px;
+      margin-bottom: 14px;
+    }
+    .hub-btn {
+      appearance: none;
+      border: 0;
+      background: transparent;
+      color: var(--muted);
+      font-family: inherit;
+      font-size: 12.5px;
+      font-weight: 600;
+      padding: 6px 14px;
+      border-radius: 999px;
+      cursor: pointer;
+      transition: background 0.16s ease, color 0.16s ease, box-shadow 0.16s ease;
+    }
+    .hub-btn:hover { color: var(--ink); }
+    .hub-btn.active {
+      background: var(--green);
+      color: #fff;
+      box-shadow: 0 2px 6px rgba(47, 92, 72, 0.22);
+    }
+
   </style>
 </head>
 <body>
@@ -1753,7 +1785,7 @@
       </div>
 
       <div class="day-tabs dm" id="day-tabs" role="tablist" aria-label="選擇天數">
-          <button type="button" class="day-tab active" data-day="1" role="tab" aria-selected="true">
+          <button type="button" class="day-tab " data-day="1" role="tab" aria-selected="false">
             <span class="day-tab-top dm">
               <span class="day-tab-num">DAY 01</span>
               <span>8/1</span>
@@ -1825,7 +1857,7 @@
             <span class="day-tab-short">山寺・返東京</span>
           </button>
         
-          <button type="button" class="day-tab " data-day="10" role="tab" aria-selected="false">
+          <button type="button" class="day-tab active" data-day="10" role="tab" aria-selected="true">
             <span class="day-tab-top dm">
               <span class="day-tab-num">DAY 10</span>
               <span>8/10</span>
@@ -1837,38 +1869,33 @@
         <article class="day-card">
           <div>
             <div class="day-meta dm">
-              <span class="day-pill">DAY 01</span>
-              <span>2027/08/01 (日)</span>
+              <span class="day-pill">DAY 10</span>
+              <span>2027/08/10 (二)</span>
               <span>·</span>
-              <span>千葉・東京</span>
+              <span>東京・成田返台</span>
             </div>
-            <h3 class="day-title">雙線抵達東京會合｜旅伴哥吉拉巡禮</h3>
+            
+            <div class="hub-toggle" role="tablist" aria-label="出發與回程機場切換">
+              <button type="button" class="hub-btn " data-hub="rmq" role="tab" aria-selected="false">台中回程</button>
+              <button type="button" class="hub-btn active" data-hub="tpe" role="tab" aria-selected="true">桃園回程</button>
+            </div>
+            <h3 class="day-title">東京市區彈性採買，搭 N'EX 返桃園</h3>
             <div class="timeline-slots">
-              <div class="slot-item"><div class="slot-label">上午</div>各自出發飛往東京成田機場（NRT）；旅伴桃園早到，預計 15:30 搭 N'EX（約 55–60 分）抵東京站寄放行李。</div>
-              <div class="slot-item"><div class="slot-label">下午</div>【旅伴】新橋轉百合海鷗號（約 ¥325）→ 台場 Godzilla Store Daiba（17:15–18:15，週日營業至 21:00）→ 東京電訊搭臨海線直通埼京線補票（約 ¥340）至新宿。【台中出發】虎航 IT 790 15:30 起飛。</div>
-              <div class="slot-item evening"><div class="slot-label">晚上／祭典重點</div>【旅伴】新宿丸井 ANNEX Godzilla Store Tokyo（18:50–19:50，建議 19:40 前排免稅）→ 東寶大樓哥吉拉頭像 20:00 末場秀 → 東京都廳週日限定哥吉拉光雕秀 → 新宿晚餐後搭中央線回東京站。【台中出發】19:55 抵達成田，約 21:45–22:15 抵東京站飯店會合（留意 JR 換票櫃檯時間，太晚可改 D2 東京站領 PASS）。</div>
+              <div class="slot-item"><div class="slot-label">上午</div>退房後依返台班機時間彈性安排東京站周邊早餐、伴手禮採買或市區散步。</div>
+              <div class="slot-item"><div class="slot-label">下午</div>提前約 2.5–3 小時搭 N'EX 成田特快前往東京成田機場（JR EAST PASS D10/10），搭機返回桃園機場。</div>
+              <div class="slot-item evening"><div class="slot-label">晚上／祭典重點</div>平安返抵桃園，完成十日東北三大祭環狀之旅。</div>
             </div>
             <div class="tag-row">
-              <a href="https://www.google.com/maps/dir/Narita+International+Airport/Tokyo+Station/DiverCity+Tokyo+Plaza/Shinjuku+Marui+Annex/Shinjuku+Toho+Building/Tokyo+Metropolitan+Government+Building" target="_blank" rel="noopener noreferrer" class="map-btn">開啟完整 Google 地圖路線 ↗</a>
+              <a href="https://www.google.com/maps/dir/Tokyo+Station/Narita+International+Airport" target="_blank" rel="noopener noreferrer" class="map-btn">開啟完整 Google 地圖路線 ↗</a>
             </div>
           </div>
           <aside class="day-aside">
             <div>
               <div class="aside-top-row">
                 <div class="aside-label dm">TODAY'S ROUTE · 點擊開地圖</div>
-                <div class="mini-seal">成</div>
+                <div class="mini-seal">旅</div>
               </div>
               <div class="mini-route">
-                
-                  <div class="route-node">
-                    <div class="route-rail">
-                      <span class="route-node-dot "></span>
-                      <span class="route-node-line"></span>
-                    </div>
-                    <div class="route-node-text">
-                      <a class="route-node-link" href="https://www.google.com/maps/search/?api=1&amp;query=Narita%20International%20Airport" target="_blank" rel="noopener noreferrer">成田機場<span class="route-node-arrow">↗</span></a>
-                    </div>
-                  </div>
                 
                   <div class="route-node">
                     <div class="route-rail">
@@ -1882,41 +1909,11 @@
                 
                   <div class="route-node">
                     <div class="route-rail">
-                      <span class="route-node-dot "></span>
-                      <span class="route-node-line"></span>
-                    </div>
-                    <div class="route-node-text">
-                      <a class="route-node-link" href="https://www.google.com/maps/search/?api=1&amp;query=DiverCity%20Tokyo%20Plaza" target="_blank" rel="noopener noreferrer">台場 DiverCity<span class="route-node-arrow">↗</span></a>
-                    </div>
-                  </div>
-                
-                  <div class="route-node">
-                    <div class="route-rail">
-                      <span class="route-node-dot "></span>
-                      <span class="route-node-line"></span>
-                    </div>
-                    <div class="route-node-text">
-                      <a class="route-node-link" href="https://www.google.com/maps/search/?api=1&amp;query=%E6%96%B0%E5%AE%BF%E3%83%9E%E3%83%AB%E3%82%A4%20%E3%82%A2%E3%83%8D%E3%83%83%E3%82%AF%E3%82%B9" target="_blank" rel="noopener noreferrer">新宿丸井 ANNEX<span class="route-node-arrow">↗</span></a>
-                    </div>
-                  </div>
-                
-                  <div class="route-node">
-                    <div class="route-rail">
-                      <span class="route-node-dot "></span>
-                      <span class="route-node-line"></span>
-                    </div>
-                    <div class="route-node-text">
-                      <a class="route-node-link" href="https://www.google.com/maps/search/?api=1&amp;query=%E6%96%B0%E5%AE%BF%E6%9D%B1%E5%AE%9D%E3%83%93%E3%83%AB" target="_blank" rel="noopener noreferrer">新宿東寶大樓<span class="route-node-arrow">↗</span></a>
-                    </div>
-                  </div>
-                
-                  <div class="route-node">
-                    <div class="route-rail">
                       <span class="route-node-dot end"></span>
                       
                     </div>
                     <div class="route-node-text">
-                      <a class="route-node-link" href="https://www.google.com/maps/search/?api=1&amp;query=%E6%9D%B1%E4%BA%AC%E9%83%BD%E5%BA%81" target="_blank" rel="noopener noreferrer">東京都廳<span class="route-node-arrow">↗</span></a>
+                      <a class="route-node-link" href="https://www.google.com/maps/search/?api=1&amp;query=Narita%20International%20Airport" target="_blank" rel="noopener noreferrer">成田機場<span class="route-node-arrow">↗</span></a>
                     </div>
                   </div>
                 
@@ -1924,16 +1921,16 @@
             </div>
             <div class="aside-block" style="padding-top: 10px;">
               <div class="aside-label">當日提醒</div>
-              <div class="aside-alert-pill">確認成田換票櫃檯時間</div>
+              <div class="aside-alert-pill">依實際班機調整出發</div>
             </div>
             <div class="aside-compact-meta">
               <div class="aside-compact-row">
                 <span class="aside-label">住宿</span>
-                <span class="aside-compact-value">東京站周邊商務飯店</span>
+                <span class="aside-compact-value">溫暖的家</span>
               </div>
               <div class="aside-compact-row">
                 <span class="aside-label">移動</span>
-                <span class="aside-compact-value">N'EX ＋ 百合海鷗號／臨海線／中央線 (D1/10)</span>
+                <span class="aside-compact-value">N'EX 成田特快 (D10/10)</span>
               </div>
             </div>
           </aside>
@@ -1941,10 +1938,10 @@
             <div class="map-embed-head">
               <span style="font-size: 13px; font-weight: 600;">當日景點地圖預覽</span>
               <div class="filter-row" id="day-map-pins">
-                <button type="button" class="filter-btn active" data-pin-q="Narita International Airport">成田機場</button><button type="button" class="filter-btn " data-pin-q="東京駅">東京站</button><button type="button" class="filter-btn " data-pin-q="DiverCity Tokyo Plaza">台場 DiverCity</button><button type="button" class="filter-btn " data-pin-q="新宿マルイ アネックス">新宿丸井 ANNEX</button><button type="button" class="filter-btn " data-pin-q="新宿東宝ビル">新宿東寶大樓</button><button type="button" class="filter-btn " data-pin-q="東京都庁">東京都廳</button>
+                <button type="button" class="filter-btn active" data-pin-q="東京駅">東京站</button><button type="button" class="filter-btn " data-pin-q="Narita International Airport">成田機場</button>
               </div>
             </div>
-            <iframe id="day-map-iframe" class="map-embed-frame" loading="lazy" referrerpolicy="no-referrer-when-downgrade" title="DAY 1 景點地圖" src="https://maps.google.com/maps?q=Narita%20International%20Airport&amp;hl=zh-TW&amp;z=13&amp;output=embed"></iframe>
+            <iframe id="day-map-iframe" class="map-embed-frame" loading="lazy" referrerpolicy="no-referrer-when-downgrade" title="DAY 10 景點地圖" src="https://maps.google.com/maps?q=%E6%9D%B1%E4%BA%AC%E9%A7%85&amp;hl=zh-TW&amp;z=13&amp;output=embed"></iframe>
           </div>
         </article>
       </div>
@@ -2332,7 +2329,7 @@
             </div>
           </div>
           <div style="position: relative; height: 260px;">
-            <canvas id="flight-trend-chart" height="260" style="display: block; box-sizing: border-box; height: 260px; width: 845px;" width="845"></canvas>
+            <canvas id="flight-trend-chart" width="845" height="260" style="display: block; box-sizing: border-box; height: 260px; width: 845px;"></canvas>
           </div>
         </div>
       </div>
@@ -2362,7 +2359,7 @@
           </div>
         </div>
         <div style="position: relative; height: 270px;">
-          <canvas id="hotel-history-chart" height="270" style="display: block; box-sizing: border-box; height: 270px; width: 837px;" width="837"></canvas>
+          <canvas id="hotel-history-chart" width="837" height="270" style="display: block; box-sizing: border-box; height: 270px; width: 837px;"></canvas>
         </div>
         <div style="display: flex; flex-wrap: wrap; gap: 10px 20px; margin-top: 12px; padding-top: 12px; border-top: 1px solid var(--line); font-size: 12px; color: var(--muted);">
           <span><strong style="color: var(--ink);">2026-12-17 已開賣（仙台 8/6–8/9）：</strong>相鐵 Fresa Inn NT$3,753｜京阪仙台 NT$3,852｜Hotel Vista NT$4,229｜Richmond Premier NT$6,170</span>
@@ -2550,15 +2547,31 @@
     const DAYS = [
       {
         day: 1, short: '成田・東京會合', date: '2027/08/01 (日)', region: '千葉・東京', kanji: '成',
-        title: '雙線抵達東京會合｜旅伴哥吉拉巡禮',
-        morning: '各自出發飛往東京成田機場（NRT）；旅伴桃園早到，預計 15:30 搭 N\'EX（約 55–60 分）抵東京站寄放行李。',
-        afternoon: '【旅伴】新橋轉百合海鷗號（約 ¥325）→ 台場 Godzilla Store Daiba（17:15–18:15，週日營業至 21:00）→ 東京電訊搭臨海線直通埼京線補票（約 ¥340）至新宿。【台中出發】虎航 IT 790 15:30 起飛。',
-        evening: '【旅伴】新宿丸井 ANNEX Godzilla Store Tokyo（18:50–19:50，建議 19:40 前排免稅）→ 東寶大樓哥吉拉頭像 20:00 末場秀 → 東京都廳週日限定哥吉拉光雕秀 → 新宿晚餐後搭中央線回東京站。【台中出發】19:55 抵達成田，約 21:45–22:15 抵東京站飯店會合（留意 JR 換票櫃檯時間，太晚可改 D2 東京站領 PASS）。',
-        stay: '東京站周邊商務飯店',
-        transit: 'N\'EX ＋ 百合海鷗號／臨海線／中央線 (D1/10)',
-        note: '確認成田換票櫃檯時間',
-        map: 'https://www.google.com/maps/dir/Narita+International+Airport/Tokyo+Station/DiverCity+Tokyo+Plaza/Shinjuku+Marui+Annex/Shinjuku+Toho+Building/Tokyo+Metropolitan+Government+Building',
-        mapPins: [{ name: '成田機場', q: 'Narita International Airport' }, { name: '東京站', q: '東京駅' }, { name: '台場 DiverCity', q: 'DiverCity Tokyo Plaza' }, { name: '新宿丸井 ANNEX', q: '新宿マルイ アネックス' }, { name: '新宿東寶大樓', q: '新宿東宝ビル' }, { name: '東京都廳', q: '東京都庁' }]
+        variantLabel: { rmq: '台中出發', tpe: '桃園出發' },
+        variants: {
+          rmq: {
+            title: '台中直飛成田，晚間抵達東京站會合',
+            morning: '於臺中國際機場（RMQ）準備出發，輕鬆整理行囊前往登機。',
+            afternoon: '搭乘台灣虎航 IT 790（15:30 起飛 → 19:55 抵達成田機場 NRT）。',
+            evening: '入境領行李後搭 N\'EX（約 55–60 分）前往東京站，約 21:45–22:15 抵達飯店會合入住（留意成田 JR 換票櫃檯時間，若趕不上可改 D2 早上於東京站領取 JR EAST PASS）。',
+            stay: '東京站周邊商務飯店',
+            transit: 'N\'EX 成田特快 (D1/10)',
+            note: '確認成田換票櫃檯時間',
+            map: 'https://www.google.com/maps/dir/Narita+International+Airport/Tokyo+Station',
+            mapPins: [{ name: '成田機場', q: 'Narita International Airport' }, { name: '東京站', q: '東京駅' }]
+          },
+          tpe: {
+            title: '桃園飛成田，台場與新宿哥吉拉巡禮',
+            morning: '由桃園國際機場（TPE）飛往東京成田機場（NRT），入境啟用 JR EAST PASS（10 日版）。',
+            afternoon: '15:30–16:30 搭 N\'EX 抵東京站寄放行李 → 新橋轉百合海鷗號（約 ¥325）→ 台場 Godzilla Store Daiba（17:15–18:15，週日營業至 21:00）→ 東京電訊搭臨海線直通埼京線至新宿（出站人工閘門補約 ¥340）。',
+            evening: '18:50–19:50 新宿丸井 ANNEX Godzilla Store Tokyo（建議 19:40 前排免稅）→ 20:00 東寶大樓哥吉拉頭像末場聲光秀 → 東京都廳週日限定哥吉拉建築光雕秀 → 新宿晚餐後搭 JR 中央線返回東京站飯店。',
+            stay: '東京站周邊商務飯店',
+            transit: 'N\'EX ＋ 百合海鷗號／臨海線／中央線 (D1/10)',
+            note: '確認夏季光雕時刻表',
+            map: 'https://www.google.com/maps/dir/Narita+International+Airport/Tokyo+Station/DiverCity+Tokyo+Plaza/Shinjuku+Marui+Annex/Shinjuku+Toho+Building/Tokyo+Metropolitan+Government+Building',
+            mapPins: [{ name: '成田機場', q: 'Narita International Airport' }, { name: '東京站', q: '東京駅' }, { name: '台場 DiverCity', q: 'DiverCity Tokyo Plaza' }, { name: '新宿丸井 ANNEX', q: '新宿マルイ アネックス' }, { name: '新宿東寶大樓', q: '新宿東宝ビル' }, { name: '東京都廳', q: '東京都庁' }]
+          }
+        }
       },
       {
         day: 2, short: '平泉・弘前(彈性)・睡魔', date: '2027/08/02 (一)', region: '岩手・青森', kanji: '森',
@@ -2658,15 +2671,31 @@
       },
       {
         day: 10, short: '東京・成田返台', date: '2027/08/10 (二)', region: '東京・成田返台', kanji: '旅',
-        title: '東京出發往成田，平安返台',
-        morning: '【台中回程】搭虎航 IT 791（11:50 起飛），建議 08:00–08:30 由東京站搭 N\'EX 成田特快前往成田機場（JR EAST PASS D10/10）；旅伴可依返台班機時間彈性安排上午市區採買。',
-        afternoon: 'IT 791 預計 14:30 返抵台中國際機場，各自順利返家。',
-        evening: '整理滿滿祭典回憶，完成十日東北三大祭環狀之旅。',
-        stay: '溫暖的家',
-        transit: 'N\'EX 成田特快 (D10/10)',
-        note: 'IT791 08:00–08:30 出發',
-        map: 'https://www.google.com/maps/dir/Tokyo+Station/Narita+International+Airport',
-        mapPins: [{ name: '東京站', q: '東京駅' }, { name: '成田機場', q: 'Narita International Airport' }]
+        variantLabel: { rmq: '台中回程', tpe: '桃園回程' },
+        variants: {
+          rmq: {
+            title: '東京出發往成田，搭 IT 791 返回台中',
+            morning: '退房後建議 08:00–08:30 由東京站搭 N\'EX 成田特快前往東京成田機場（JR EAST PASS D10/10）。',
+            afternoon: '搭乘台灣虎航 IT 791（11:50 起飛 → 14:30 抵臺中國際機場 RMQ）。',
+            evening: '整理滿滿祭典回憶，完成十日東北三大祭環狀之旅。',
+            stay: '溫暖的家',
+            transit: 'N\'EX 成田特快 (D10/10)',
+            note: '08:00–08:30 出發',
+            map: 'https://www.google.com/maps/dir/Tokyo+Station/Narita+International+Airport',
+            mapPins: [{ name: '東京站', q: '東京駅' }, { name: '成田機場', q: 'Narita International Airport' }]
+          },
+          tpe: {
+            title: '東京市區彈性採買，搭 N\'EX 返桃園',
+            morning: '退房後依返台班機時間彈性安排東京站周邊早餐、伴手禮採買或市區散步。',
+            afternoon: '提前約 2.5–3 小時搭 N\'EX 成田特快前往東京成田機場（JR EAST PASS D10/10），搭機返回桃園機場。',
+            evening: '平安返抵桃園，完成十日東北三大祭環狀之旅。',
+            stay: '溫暖的家',
+            transit: 'N\'EX 成田特快 (D10/10)',
+            note: '依實際班機調整出發',
+            map: 'https://www.google.com/maps/dir/Tokyo+Station/Narita+International+Airport',
+            mapPins: [{ name: '東京站', q: '東京駅' }, { name: '成田機場', q: 'Narita International Airport' }]
+          }
+        }
       }
     ];
 
@@ -2697,6 +2726,7 @@
     ];
 
     let activeDay = 1;
+    let activeHub = 'rmq';
 
     function updateCountdown() {
       const diff = Math.max(0, Math.ceil((new Date('2027-08-01T00:00:00+08:00') - new Date()) / 86400000));
@@ -2731,9 +2761,16 @@
     }
 
     function renderDayCard() {
-      const d = DAYS.find(x => x.day === activeDay) || DAYS[0];
+      const base = DAYS.find(x => x.day === activeDay) || DAYS[0];
+      const hasVariants = Boolean(base.variants);
+      const d = hasVariants ? { ...base, ...base.variants[activeHub] } : base;
       const pins = d.mapPins || [{ name: d.region, q: d.region }];
       const firstPin = pins[0];
+      const hubToggleHtml = hasVariants ? `
+            <div class="hub-toggle" role="tablist" aria-label="出發與回程機場切換">
+              <button type="button" class="hub-btn ${activeHub === 'rmq' ? 'active' : ''}" data-hub="rmq" role="tab" aria-selected="${activeHub === 'rmq'}">${base.variantLabel.rmq}</button>
+              <button type="button" class="hub-btn ${activeHub === 'tpe' ? 'active' : ''}" data-hub="tpe" role="tab" aria-selected="${activeHub === 'tpe'}">${base.variantLabel.tpe}</button>
+            </div>` : '';
       document.getElementById('day-card-container').innerHTML = `
         <article class="day-card">
           <div>
@@ -2743,6 +2780,7 @@
               <span>·</span>
               <span>${d.region}</span>
             </div>
+            ${hubToggleHtml}
             <h3 class="day-title">${d.title}</h3>
             <div class="timeline-slots">
               <div class="slot-item"><div class="slot-label">上午</div>${d.morning}</div>
@@ -2800,6 +2838,13 @@
           </div>
         </article>
       `;
+
+      document.querySelectorAll('#day-card-container .hub-btn').forEach(btn => {
+        btn.addEventListener('click', () => {
+          activeHub = btn.dataset.hub;
+          renderDayCard();
+        });
+      });
 
       document.querySelectorAll('#day-map-pins .filter-btn').forEach(btn => {
         btn.addEventListener('click', () => {

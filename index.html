@@ -715,12 +715,10 @@
     }
     .header-inner {
       display: flex;
-      flex-wrap: wrap;
       align-items: center;
       justify-content: space-between;
-      gap: 8px 16px;
-      padding-top: 10px;
-      padding-bottom: 8px;
+      gap: 16px;
+      height: 68px;
     }
     .brand {
       display: flex;
@@ -783,19 +781,13 @@
     }
 
     .nav-links {
-      order: 3;
-      width: 100%;
       display: flex;
       align-items: center;
-      gap: 20px;
-      padding: 6px 0 2px;
-      border-top: 1px solid var(--line);
+      gap: 16px;
       font-size: 13px;
       font-weight: 500;
       color: var(--muted);
       white-space: nowrap;
-      overflow-x: auto;
-      -webkit-overflow-scrolling: touch;
     }
     .nav-links a {
       position: relative;
@@ -864,7 +856,7 @@
     .header-cta:hover { opacity: 0.9; }
 
     /* Hero */
-    .hero { padding: 34px 0 36px; border-bottom: 1px solid var(--line); }
+    .hero { padding: 42px 0 40px; border-bottom: 1px solid var(--line); }
     .hero-grid {
       display: grid;
       grid-template-columns: 1.15fr 0.85fr;
@@ -872,11 +864,28 @@
       align-items: center;
     }
     .eyebrow {
-      font-size: 11px;
-      letter-spacing: 0.16em;
-      text-transform: uppercase;
+      display: inline-flex;
+      flex-wrap: wrap;
+      align-items: center;
+      gap: 8px;
+      font-size: 12px;
+      font-weight: 500;
+      letter-spacing: 0.12em;
       color: var(--muted);
-      margin-bottom: 14px;
+      margin-bottom: 16px;
+      font-variant-numeric: tabular-nums;
+    }
+    .ey-date { color: var(--ink); font-weight: 700; }
+    .ey-dot { color: var(--line); user-select: none; }
+    .ey-countdown {
+      color: var(--green);
+      background: var(--green-soft);
+      border: 1px solid rgba(47, 92, 72, 0.24);
+      padding: 2px 10px;
+      border-radius: 999px;
+      font-size: 11px;
+      font-weight: 700;
+      letter-spacing: 0.08em;
     }
     .hero h1 {
       margin: 0;
@@ -1535,9 +1544,6 @@
     @media (max-width: 640px) {
       .container { padding: 0 16px; }
       .header-inner { padding-top: max(12px, env(safe-area-inset-top)); padding-bottom: 8px; gap: 6px 10px; }
-      .header-trip-meta { display: none; }
-      .mobile-trip-meta { display: flex; }
-      .header-cta { order: 1; }
       .hero { padding: 26px 0 22px; }
       .hero h1 { font-size: 28px; }
       .hero-desc { font-size: 14px; margin: 14px 0 20px; }
@@ -1586,7 +1592,7 @@
       background: var(--paper-2);
       display: block;
     }
-    .section[id], .panel-card[id] { scroll-margin-top: 116px; }
+    .section[id], .panel-card[id] { scroll-margin-top: 84px; }
   </style>
 </head>
 <body>
@@ -1612,14 +1618,6 @@
           <div class="brand-sub dm">JOURNAL · 2027</div>
         </div>
       </a>
-      <div class="header-trip-meta" aria-label="旅程日期與倒數">
-        <span class="htm-dates">2027.08.01 — 08.10</span>
-        <span class="htm-sub">
-          <span>十日九夜</span>
-          <span class="htm-dot" aria-hidden="true">·</span>
-          <span id="countdown-text" class="htm-countdown js-countdown">還有 226 天</span>
-        </span>
-      </div>
       <nav class="nav-links" aria-label="導覽列">
         <a href="#itinerary" class="">行程規劃</a>
         <a href="#festivals" class="">三大祭典</a>
@@ -1636,19 +1634,16 @@
   </header>
 
   <main class="container">
-    <div class="mobile-trip-meta" aria-label="旅程日期與倒數">
-      <span class="htm-dates">2027.08.01 — 08.10</span>
-      <span class="htm-sub">
-        <span>十日九夜</span>
-        <span class="htm-dot" aria-hidden="true">·</span>
-        <span class="htm-countdown js-countdown">還有 226 天</span>
-      </span>
-    </div>
     <!-- Hero -->
     <section class="hero">
       <div class="hero-grid">
         <div>
-          <div class="eyebrow dm">東北地方 · TOHOKU, JAPAN · 2027.08.01 — 08.10</div>
+          <div class="eyebrow" aria-label="旅程日期與倒數">
+            <span class="ey-date">2027.08.01 — 08.10</span>
+            <span class="ey-dot" aria-hidden="true">·</span>
+            <span>十日九夜</span>
+            <span id="countdown-text" class="ey-countdown js-countdown">還有 226 天</span>
+          </div>
           <h1>把夏夜的<span class="accent">三大祭</span>，寫進東北的十日行旅。</h1>
           <p class="hero-desc">沿著鐵道，從青森睡魔、秋田竿燈走到仙台七夕。慢下來，把盛夏的十日留給湖風、晚霞與遠處的笛鼓聲。</p>
         </div>
